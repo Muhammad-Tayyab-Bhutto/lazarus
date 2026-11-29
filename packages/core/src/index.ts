@@ -6,6 +6,3 @@ export * from './autopsy/autopsy';
 export * from './errors';
 export * from './http';
 export * from './autopsy/clients';
-export * from './exorcist/outcome';
-export * from './exorcist/contract';
-export * from './exorcist/generators';

@@ -22,9 +22,9 @@ Day 1 = Sun Nov 29, Day 5 = Thu Dec 3. Dec 4 morning = submit by 12:00 PT (buffe
 
 ## Day 3 — Exorcist + first real resurrection [DC]
 - [x] 3.0 Divergence contract: types + zod, `matchesPredicate`, `classify`, reference registry, `withContract` attack generators (R11). **[PBT]** classification total and exclusive; equal outcomes never diverge; predicate recognizes dotted/bracket/array forms; no-contract means every divergence undeclared; counts sum to total; generators always produce in-class inputs.
-- [ ] 3.1 Child-process loader + stdio RPC for original/revived.
-- [ ] 3.2 `outcomeEquals`. **[PBT]** reflexive, symmetric, detects injected difference.
-- [ ] 3.3 Differential runner with fast-check, seed, shrinking, skip logic (R5, R11): three counts, prototype snapshot/restore. **[PBT]** self-vs-self always equivalent; mutated copy always diverges; a copy with a declared fix only diverges inside the class.
+- [x] 3.1 Child-process loader + stdio RPC for original/revived.
+- [x] 3.2 `outcomeEquals`. **[PBT]** reflexive, symmetric, detects injected difference.
+- [x] 3.3 Differential runner with fast-check, seed, shrinking, skip logic (R5, R11): three counts, prototype snapshot/restore. **[PBT]** self-vs-self always equivalent; mutated copy always diverges; a copy with a declared fix only diverges inside the class.
 - [ ] 3.4 Run-log writer + `runs/` layout.
 - [ ] 3.5 Custom agents (5) in `.kiro/agents/` with scoped tools. Medium output specs verified.
 - [ ] 3.6 **Resurrection #1** end-to-end locally. Commit run log. Fork/PR link.
