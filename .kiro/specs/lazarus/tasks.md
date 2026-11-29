@@ -21,7 +21,7 @@ Day 1 = Sun Nov 29, Day 5 = Thu Dec 3. Dec 4 morning = submit by 12:00 PT (buffe
 - [x] 2.6 **Pick targets:** Coroner ranking done. Targets: `object-path` (primary), `lodash.set` (CVE-2020-8203 story, uses divergence contract), `querystring` (stretch, Day 4 only if both are certified).
 
 ## Day 3 — Exorcist + first real resurrection [DC]
-- [ ] 3.0 Divergence contract: types + zod, `matchesPredicate`, `classify`, reference registry, `withContract` attack generators (R11). **[PBT]** classification total and exclusive; equal outcomes never diverge; predicate recognizes dotted/bracket/array forms; no-contract means every divergence undeclared; counts sum to total; generators always produce in-class inputs.
+- [x] 3.0 Divergence contract: types + zod, `matchesPredicate`, `classify`, reference registry, `withContract` attack generators (R11). **[PBT]** classification total and exclusive; equal outcomes never diverge; predicate recognizes dotted/bracket/array forms; no-contract means every divergence undeclared; counts sum to total; generators always produce in-class inputs.
 - [ ] 3.1 Child-process loader + stdio RPC for original/revived.
 - [ ] 3.2 `outcomeEquals`. **[PBT]** reflexive, symmetric, detects injected difference.
 - [ ] 3.3 Differential runner with fast-check, seed, shrinking, skip logic (R5, R11): three counts, prototype snapshot/restore. **[PBT]** self-vs-self always equivalent; mutated copy always diverges; a copy with a declared fix only diverges inside the class.

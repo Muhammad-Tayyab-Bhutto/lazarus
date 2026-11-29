@@ -70,34 +70,67 @@ export const runEventSchema = z.object({
     .optional(),
 });
 
+const pollutionSchema = z.array(z.string()).optional();
 export const outcomeSchema = z.union([
-  z.object({ kind: z.literal('value'), value: z.unknown() }),
-  z.object({ kind: z.literal('throw'), name: z.string(), message: z.string() }),
+  // argsAfter: the call arguments after the call returned (captures mutation of inputs).
+  z.object({ kind: z.literal('value'), value: z.unknown(), argsAfter: z.unknown().optional(), pollution: pollutionSchema }),
+  z.object({ kind: z.literal('throw'), name: z.string(), message: z.string(), argsAfter: z.unknown().optional(), pollution: pollutionSchema }),
 ]);
 
-export const exorcismResultSchema = z.object({
-  seed: z.number().int(),
-  verdict: z.enum(['equivalent', 'diverged', 'inconclusive']),
-  totalRuns: z.number().int().min(0),
-  totalDivergences: z.number().int().min(0),
-  functions: z.array(
-    z.object({
-      name: z.string(),
-      status: z.enum(['pass', 'fail', 'skipped']),
-      numRuns: z.number().int().min(0),
-      divergences: z.number().int().min(0),
-      skipReason: z.string().optional(),
-      counterexample: z
-        .object({
-          input: z.unknown(),
-          original: outcomeSchema,
-          revived: outcomeSchema,
-          shrinks: z.number().int().min(0),
-        })
-        .optional(),
-    }),
-  ),
+export const divergenceContractSchema = z.object({
+  id: z.string().min(1),
+  description: z.string(),
+  fn: z.string().min(1),
+  predicate: z.object({
+    kind: z.literal('path-contains'),
+    arg: z.number().int().min(0),
+    segments: z.array(z.string()).min(1),
+  }),
+  expected: z.object({
+    reference: z.string().min(1),
+    invariants: z.array(z.literal('no-prototype-pollution')),
+    description: z.string(),
+  }),
 });
+
+export const contractExampleSchema = z.object({
+  input: z.unknown(),
+  original: outcomeSchema,
+  revived: outcomeSchema,
+  expected: outcomeSchema,
+  shrinks: z.number().int().min(0),
+});
+
+export const countsSchema = z.object({
+  equivalentInputs: z.number().int().min(0),
+  declaredDivergences: z.number().int().min(0),
+  undeclaredDivergences: z.number().int().min(0),
+});
+
+export const exorcismResultSchema = z
+  .object({
+    seed: z.number().int(),
+    verdict: z.enum(['equivalent', 'diverged', 'inconclusive']),
+    totalRuns: z.number().int().min(0),
+    counts: countsSchema,
+    undeclaredBreakdown: z.object({ outsideClass: z.number().int().min(0), violatesExpected: z.number().int().min(0) }).optional(),
+    contract: divergenceContractSchema.optional(),
+    contractExample: contractExampleSchema.optional(),
+    functions: z.array(
+      countsSchema.extend({
+        name: z.string(),
+        status: z.enum(['pass', 'fail', 'skipped']),
+        numRuns: z.number().int().min(0),
+        skipReason: z.string().optional(),
+        counterexample: z
+          .object({ input: z.unknown(), original: outcomeSchema, revived: outcomeSchema, shrinks: z.number().int().min(0) })
+          .optional(),
+      }),
+    ),
+  })
+  .refine((r) => r.counts.equivalentInputs + r.counts.declaredDivergences + r.counts.undeclaredDivergences === r.totalRuns, {
+    message: 'counts must sum to totalRuns',
+  });
 
 export const runLogSchema = z.object({
   schema: z.literal(1),
@@ -133,9 +166,15 @@ export const certificateSchema = z.object({
     verdict: z.literal('equivalent'),
     seed: z.number().int(),
     totalRuns: z.number().int().min(0),
+    equivalentInputs: z.number().int().min(0),
+    declaredDivergences: z.number().int().min(0),
+    undeclaredDivergences: z.literal(0),
     functionsTested: z.number().int().min(0),
     functionsSkipped: z.number().int().min(0),
+    contract: divergenceContractSchema.optional(),
+    contractExample: contractExampleSchema.optional(),
   }),
+  publish: z.object({ target: z.literal('npm'), status: z.literal('available-after-approval') }),
   pr: z.object({ url: z.string(), state: z.enum(['draft', 'open']) }).optional(),
   fork: z.object({ url: z.string() }).optional(),
   approved: z.boolean(),
@@ -150,6 +189,9 @@ export type AutopsyReport = z.infer<typeof autopsyReportSchema>;
 export type Bot = z.infer<typeof botSchema>;
 export type RunEvent = z.infer<typeof runEventSchema>;
 export type Outcome = z.infer<typeof outcomeSchema>;
+export type DivergenceContract = z.infer<typeof divergenceContractSchema>;
+export type ContractExample = z.infer<typeof contractExampleSchema>;
+export type Classification = 'equivalent' | 'declared' | 'undeclared';
 export type ExorcismResult = z.infer<typeof exorcismResultSchema>;
 export type RunLog = z.infer<typeof runLogSchema>;
 export type ResurrectionCertificate = z.infer<typeof certificateSchema>;

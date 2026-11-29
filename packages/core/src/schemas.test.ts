@@ -66,13 +66,17 @@ describe('schemas', () => {
     );
   });
 
-  it('rejects certificates whose verdict is not equivalent', () => {
+  it('rejects certificates that are not equivalent with zero undeclared divergences', () => {
     const side = { version: '1.0.0', vitals: 50, cves: [], build: 'passing', outdatedDeps: 0 };
     const base = {
       pkg: 'x', issuedAt: 't', runId: 'r', before: side, after: side, cvesClosed: [], depsUpdated: [], approved: false,
     };
-    const eq = { seed: 1, totalRuns: 1, functionsTested: 1, functionsSkipped: 0 };
-    expect(certificateSchema.safeParse({ ...base, equivalence: { ...eq, verdict: 'equivalent' } }).success).toBe(true);
-    expect(certificateSchema.safeParse({ ...base, equivalence: { ...eq, verdict: 'diverged' } }).success).toBe(false);
+    const eq = { seed: 1, totalRuns: 1, equivalentInputs: 1, declaredDivergences: 0, undeclaredDivergences: 0, functionsTested: 1, functionsSkipped: 0 };
+    const publish = { target: 'npm', status: 'available-after-approval' };
+    const full = { ...base, publish };
+    expect(certificateSchema.safeParse({ ...full, equivalence: { ...eq, verdict: 'equivalent' } }).success).toBe(true);
+    expect(certificateSchema.safeParse({ ...full, equivalence: { ...eq, verdict: 'diverged' } }).success).toBe(false);
+    expect(certificateSchema.safeParse({ ...full, equivalence: { ...eq, verdict: 'equivalent', undeclaredDivergences: 1 } }).success).toBe(false);
+    expect(certificateSchema.safeParse({ ...base, equivalence: { ...eq, verdict: 'equivalent' } }).success).toBe(false); // publish line is mandatory
   });
 });
