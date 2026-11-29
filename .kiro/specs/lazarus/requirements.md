@@ -30,17 +30,21 @@ Glossary: **Target** = the dead npm package/GitHub repo. **Original** = the pinn
 1. THE Medium SHALL write `requirements.md`, `design.md`, `tasks.md` and steering docs only under `.kiro/` of the target working copy.
 2. THE Surgeon SHALL write only inside an isolated working copy and SHALL NOT have publish or push permissions.
 3. THE Exorcist SHALL be read-only on source and SHALL write only results to the run log.
-4. THE Undertaker SHALL NOT push, publish or open a PR until a human approval is recorded in the run log.
+4. THE Undertaker SHALL NOT fork, push or open a PR until a human approval is recorded in the run log.
 5. EACH bot step SHALL append a timestamped event to the run log: bot, action, status, artifacts (paths), and summary.
 6. THE crew SHALL be defined as custom agents in `.kiro/agents/`, one per bot.
+7. UPON approval, THE Undertaker SHALL create a GitHub fork under the approving user's account and push the revived branch there.
+8. IF the upstream repository exists and is not archived and the Target has its own upstream repo, THEN THE Undertaker SHALL open a draft PR upstream; otherwise it SHALL stop at the fork and record the reason in the run log.
+9. THE Undertaker SHALL NOT run `npm publish` or any registry write, in any mode.
 
 ## R5. Exorcism (differential property testing)
 1. FOR each exported function of the Target, THE Exorcist SHALL run fast-check asserting original and revived return equal values (deep equality) or throw errors of equal name and message.
 2. WHEN a divergence is found, THE Exorcist SHALL record the shrunk counterexample, seed, and both outputs.
 3. THE Exorcist SHALL record per function: `numRuns`, `divergences`, `status` (`pass | fail | skipped`), and a skip reason for non-deterministic or I/O functions.
 4. THE Exorcist SHALL use a fixed seed in recorded runs so results are reproducible.
-5. THE overall verdict SHALL be `equivalent` only if there are zero divergences and at least one function was tested.
+5. THE overall verdict SHALL be `equivalent` only if there are zero undeclared divergences (see R11) and at least one function was tested.
 6. IF the Target has no testable exports, THEN THE Exorcist SHALL return verdict `inconclusive`, never `equivalent`.
+7. THE Exorcist SHALL record, per side, any `Object.prototype` pollution caused by a call, and SHALL restore the prototype after every call so one input cannot corrupt later inputs.
 
 ## R6. Resurrection timeline & exorcism panel
 1. THE `/run/<pkg>/<id>` page SHALL replay a run log as an ordered timeline with bot, action, status, and links to diffs, specs and test results.
@@ -53,7 +57,9 @@ Glossary: **Target** = the dead npm package/GitHub repo. **Original** = the pinn
 2. THE Certificate SHALL be generated only when the exorcism verdict is `equivalent`.
 3. THE "Approve & ship" button SHALL open a confirmation dialog stating exactly what will be pushed, and SHALL require typing the package name to confirm.
 4. IN the hosted app, THE button SHALL record approval in demo mode only and SHALL NOT call GitHub write APIs.
-5. WHEN approval is recorded locally, THE Undertaker MAY push a branch and open a draft PR; it SHALL NOT merge or `npm publish`.
+5. WHEN approval is recorded locally, THE Undertaker SHALL act per R4.7 to R4.9 (fork, draft PR where applicable); it SHALL NOT merge or `npm publish`.
+6. THE Certificate SHALL show prominently the three counts `equivalentInputs`, `declaredDivergences` and `undeclaredDivergences` (always 0), and, when a contract exists, the contract (CVE ID, predicate, expected behavior) and one shrunk example of the blocked attack with original and revived outcomes.
+7. THE Certificate SHALL show the npm publish step as "available after maintainer/owner approval" and SHALL NOT offer any control that publishes.
 
 ## R8. Real resurrections
 1. THE project SHALL include at least 2 recorded resurrections with real PR or fork links, each with a valid run log and certificate.
@@ -68,3 +74,16 @@ Glossary: **Target** = the dead npm package/GitHub repo. **Original** = the pinn
 ## R10. Kiro integration
 1. THE repo SHALL include specs, steering (incl. a fileMatch doc), 4 hooks (exorcist-save test run, run-log fixture regen, manual `/resurrect`, docs sync), 5 custom agents, GitHub MCP config and/or custom MCP server (`autopsy`, `exorcise`, `certify`), and a `lazarus` Power with POWER.md.
 2. KIRO_USAGE.md SHALL document each feature: what, why, difference from vibe coding.
+
+## R11. Intentional divergence contract
+**Story:** As a maintainer, I want a security fix to be allowed to change behavior on attack inputs, and nowhere else.
+1. A resurrection MAY declare one divergence contract: `{ id (e.g. a CVE ID), description, predicate, expected }`. THE contract SHALL be serializable JSON and SHALL be stored in the run log and certificate.
+2. THE `predicate` SHALL be a pure function of the call arguments (declared as data, e.g. "path argument contains any of `__proto__`, `constructor`, `prototype`"); path arguments SHALL be recognized in dotted-string, bracket-string and array forms.
+3. THE `expected` behavior SHALL define the required revived outcome for every input inside the class, and SHALL include the invariant that `Object.prototype` is not modified by the revived side.
+4. FOR every input, THE contract checker SHALL classify the result as exactly one of: `equivalent` (original and revived outcomes equal), `declared` (outcomes differ, input is inside the class, and the revived outcome matches `expected`), or `undeclared` (every other divergence, including in-class divergences that do not match `expected`).
+5. THE Exorcist SHALL report `equivalentInputs`, `declaredDivergences`, `undeclaredDivergences`, and their sum SHALL equal the number of inputs run.
+6. THE verdict SHALL be `diverged` if `undeclaredDivergences > 0`; `inconclusive` if a contract is declared but `declaredDivergences + in-class equivalent inputs` is 0 (the class was never exercised); otherwise `equivalent`.
+7. WHEN a contract is declared, THE input generators SHALL deliberately produce in-class inputs (at least 25% of runs for the affected function), including all three path forms and unsafe segments at every position.
+8. THE Exorcist SHALL keep one shrunk example of a `declared` divergence (the blocked attack) with both outcomes and the pollution observed on the original side.
+9. IF no contract is declared, THEN every divergence SHALL be `undeclared`.
+10. THE contract checker SHALL be a pure module covered by property tests (classification is total and exclusive, equal outcomes are never divergences, predicate recognizes every path form, counts sum to total).

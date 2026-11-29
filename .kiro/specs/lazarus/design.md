@@ -79,26 +79,66 @@ interface RunLog {
 
 interface ExorcismResult {
   seed: number; verdict: 'equivalent'|'diverged'|'inconclusive';
-  totalRuns: number; totalDivergences: number;
+  totalRuns: number;
+  counts: { equivalentInputs: number; declaredDivergences: number; undeclaredDivergences: number }; // sum === totalRuns
+  undeclaredBreakdown?: { outsideClass: number; violatesExpected: number };
+  contract?: DivergenceContract;
+  contractExample?: ContractExample;       // one shrunk blocked attack (a `declared` case)
   functions: {
-    name: string; status: 'pass'|'fail'|'skipped'; numRuns: number; divergences: number;
+    name: string; status: 'pass'|'fail'|'skipped'; numRuns: number;
+    equivalentInputs: number; declaredDivergences: number; undeclaredDivergences: number;
     skipReason?: string;
-    counterexample?: { input: unknown; original: Outcome; revived: Outcome; shrinks: number };
+    counterexample?: { input: unknown; original: Outcome; revived: Outcome; shrinks: number }; // first UNDECLARED divergence
   }[];
 }
-type Outcome = { kind: 'value'; value: unknown } | { kind: 'throw'; name: string; message: string };
+// Outcome carries observed side effects so prototype pollution is comparable and attributable.
+type Outcome =
+  | { kind: 'value'; value: unknown; pollution?: string[] }
+  | { kind: 'throw'; name: string; message: string; pollution?: string[] };
+
+// ---- Intentional divergence contract (R11) ----
+interface DivergenceContract {
+  id: string;                    // e.g. 'CVE-2020-8203'
+  description: string;
+  fn: string;                    // exported function the contract applies to
+  predicate: { kind: 'path-contains'; arg: number; segments: string[] };  // data, not code
+  expected: { reference: string; invariants: 'no-prototype-pollution'[]; description: string };
+}
+interface ContractExample { input: unknown; original: Outcome; revived: Outcome; expected: Outcome; shrinks: number }
+type Classification = 'equivalent' | 'declared' | 'undeclared';
 
 interface ResurrectionCertificate {
   pkg: string; issuedAt: string; runId: string;
   before: { version: string; vitals: number; cves: string[]; build: 'passing'|'failing'|'unknown'; outdatedDeps: number };
   after:  { version: string; vitals: number; cves: string[]; build: 'passing'|'failing'|'unknown'; outdatedDeps: number };
   cvesClosed: string[]; depsUpdated: string[];
-  equivalence: { verdict: 'equivalent'; seed: number; totalRuns: number; functionsTested: number; functionsSkipped: number };
+  equivalence: {
+    verdict: 'equivalent'; seed: number; totalRuns: number;
+    equivalentInputs: number; declaredDivergences: number; undeclaredDivergences: 0;   // literal 0
+    functionsTested: number; functionsSkipped: number;
+    contract?: DivergenceContract; contractExample?: ContractExample;
+  };
+  publish: { target: 'npm'; status: 'available-after-approval' };   // constant; never an action
   pr?: { url: string; state: 'draft'|'open' }; fork?: { url: string };
   approved: boolean;
 }
 ```
-`Outcome` equality: values by deep-equal (NaN equals NaN, -0 differs from 0 is *not* flagged: documented), thrown errors by name+message.
+`Outcome` equality: values by deep-equal (NaN equals NaN, -0 differs from 0 is *not* flagged: documented), thrown errors by name+message, and `pollution` lists must match.
+
+## Divergence contract (R11)
+Module `core/exorcist/contract.ts`, pure, no I/O.
+- `matchesPredicate(contract, args): boolean`. For `path-contains`, the path argument is normalized to segments: arrays use their elements stringified; strings are split on `.`, `[`, `]` and quotes (`'a.__proto__.b'`, `'a["__proto__"].b'`, `'a[__proto__]'`). True if any segment is in `segments`.
+- `classify(contract | undefined, args, original, revived, expected): Classification`:
+  1. `outcomeEquals(original, revived)` → `equivalent`.
+  2. no contract, or predicate false → `undeclared`.
+  3. `outcomeEquals(revived, expected)` and `revived.pollution` empty → `declared`; else `undeclared` (counted under `violatesExpected`).
+- `expected` outcome comes from a named reference in a registry (`references[contract.expected.reference](args, callOriginal)`). For `lodash.set` the reference is `set-stop-at-unsafe-key`: take the path prefix before the first unsafe segment, apply the *original* `set` with the sentinel key appended, then remove the sentinel. That reproduces the upstream fix (create intermediates, assign nothing, return the object) without trusting the revived code.
+- Worker protocol: before each call the child snapshots `Object.getOwnPropertyNames(Object.prototype)` (and Array/Function prototypes), after the call computes `pollution` = added/changed keys, then deletes them. The original side being polluted therefore never corrupts later inputs.
+- Counts: `equivalentInputs + declaredDivergences + undeclaredDivergences === totalRuns` (checked by assertion in the runner and by property test).
+- Generators: `withContract(base, contract)` returns `fc.oneof({weight:3, arb: base}, {weight:1, arb: attack})`, where `attack` builds paths from the contract segments in string, bracket and array forms at random positions, mixed with benign segments. Runner records `inClassRuns` and refuses verdict `equivalent` when it is 0 (R11.6). One shrunk example is kept from `fc.check` on a separate property "find a declared divergence" so the certificate always has the blocked attack, shrunk to the smallest path.
+
+## Undertaker policy
+Only after `approval` exists in the run log: `gh repo fork --clone=false` under the approving user's account, push branch `lazarus/<pkg>-resurrection` to the fork, then a *draft* PR upstream if the upstream repo is not archived and is the package's own repo (not a monorepo that generates the package); otherwise stop at the fork and log why. Nothing calls `npm publish`; the certificate renders `publish: available-after-approval` as static text.
 
 ## Vitals scoring (pure, deterministic)
 Start 100; subtract: months since last publish (max 35), months since last commit (max 15), deprecated (-20), archived (-10), CVE weighted by severity (max 25), majors-behind per dep (max 10), CI failing (-5). Clamp 0–100. Unavailable fields subtract 0 and are listed in `evidence` as "unknown". Cause = highest-weight contributor, `alive` if score ≥ 70.
