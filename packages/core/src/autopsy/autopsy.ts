@@ -7,6 +7,11 @@ import {
 import { parseInput } from './parseInput';
 import { computeVitals } from './vitals';
 
+/** Fault injection for demos and e2e tests: LAZARUS_DISABLE_SOURCES=osv,downloads,github */
+const disabled = (src: 'osv' | 'downloads' | 'github') =>
+  (process.env.LAZARUS_DISABLE_SOURCES ?? '').split(',').map((x) => x.trim()).includes(src);
+const off = (src: string): Promise<never> => Promise.reject(new LazarusError('UPSTREAM', `${src} disabled by LAZARUS_DISABLE_SOURCES`));
+
 const reasonOf = (e: unknown) => (e instanceof Error ? e.message : 'Unknown error');
 const unavailable = <T>(reason: string): Field<T> => ({ ok: false, reason });
 
@@ -42,7 +47,7 @@ export async function autopsy(query: string, opts: { now?: Date } = {}): Promise
     npmP = fetchNpm(npmName);
     npmP.catch(() => undefined);
     repoRef = (await npmP).repository; // NOT_FOUND / UPSTREAM are fatal for npm targets
-    if (repoRef) { ghRepoP = fetchGhRepo(repoRef.owner, repoRef.name); ghRepoP.catch(() => undefined); }
+    if (repoRef) { ghRepoP = disabled('github') ? off('GitHub') : fetchGhRepo(repoRef.owner, repoRef.name); ghRepoP.catch(() => undefined); }
   } else {
     repoRef = { owner: input.owner, name: input.repo };
     pkg = `${input.owner}/${input.repo}`;
@@ -63,11 +68,11 @@ export async function autopsy(query: string, opts: { now?: Date } = {}): Promise
   const npmReason = npmSettled && 'e' in npmSettled ? reasonOf(npmSettled.e) : npmName ? 'npm registry unavailable' : 'No npm package found for this repository';
   const gh = ghRepoP ? await ghRepoP.then((v) => v, () => undefined) : undefined;
 
-  const downloadsP = npmName ? fetchWeeklyDownloads(npmName) : undefined;
-  const osvP = npmName && npm ? fetchOsv(npmName, npm.latestVersion) : undefined;
+  const downloadsP = npmName ? (disabled('downloads') ? off('npm downloads') : fetchWeeklyDownloads(npmName)) : undefined;
+  const osvP = npmName && npm ? (disabled('osv') ? off('osv.dev') : fetchOsv(npmName, npm.latestVersion)) : undefined;
   const depsP = npm ? fetchDependencies(npm.dependencies) : undefined;
-  const commitP = repoRef ? fetchGhLastCommit(repoRef.owner, repoRef.name) : undefined;
-  const ciP = repoRef && gh ? fetchGhCi(repoRef.owner, repoRef.name, gh.defaultBranch) : undefined;
+  const commitP = repoRef ? (disabled('github') ? off('GitHub') : fetchGhLastCommit(repoRef.owner, repoRef.name)) : undefined;
+  const ciP = repoRef && gh ? (disabled('github') ? off('GitHub') : fetchGhCi(repoRef.owner, repoRef.name, gh.defaultBranch)) : undefined;
   for (const p of [downloadsP, osvP, depsP, commitP, ciP]) p?.catch(() => undefined);
 
   const noRepo = 'No GitHub repository linked';

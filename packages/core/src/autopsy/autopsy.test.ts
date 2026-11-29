@@ -85,3 +85,16 @@ describe('autopsy', () => {
     expect(await autopsy('left-pad', { now })).toEqual(await autopsy('left-pad', { now }));
   });
 });
+
+describe('LAZARUS_DISABLE_SOURCES', () => {
+  it('forces a single source to fail while the rest still resolve', async () => {
+    process.env.LAZARUS_DISABLE_SOURCES = 'osv';
+    try {
+      setFetch(router());
+      const r = await autopsy('left-pad');
+      expect(r.cves).toEqual({ ok: false, reason: 'osv.dev disabled by LAZARUS_DISABLE_SOURCES' });
+      expect(r.weeklyDownloads.ok).toBe(true);
+      expect(r.archived.ok).toBe(true);
+    } finally { delete process.env.LAZARUS_DISABLE_SOURCES; }
+  });
+});
