@@ -1,0 +1,11 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "exorcist-tests-on-save",
+      "trigger": "PostFileSave",
+      "matcher": "packages/core/src/exorcist/.*\\.(ts|cjs)$",
+      "action": { "type": "command", "command": "pnpm --filter @lazarus/core exec vitest --run src/exorcist" }
+    }
+  ]
+}

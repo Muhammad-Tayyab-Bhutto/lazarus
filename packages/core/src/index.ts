@@ -6,3 +6,4 @@ export * from './autopsy/autopsy';
 export * from './errors';
 export * from './http';
 export * from './autopsy/clients';
+export * from './runlog';

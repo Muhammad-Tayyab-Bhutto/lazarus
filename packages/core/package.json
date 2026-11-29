@@ -8,7 +8,8 @@
   "scripts": {
     "test": "vitest --run",
     "typecheck": "tsc -p .",
-    "probe": "tsx scripts/probe.ts"
+    "probe": "tsx scripts/probe.ts",
+    "lazarus": "tsx src/cli.ts"
   },
   "dependencies": {
     "fast-check": "^4.11.0",

@@ -8,7 +8,8 @@
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "dev": "pnpm --filter @lazarus/web dev",
-    "build": "pnpm --filter @lazarus/web build"
+    "build": "pnpm --filter @lazarus/web build",
+    "lazarus": "pnpm --silent --filter @lazarus/core exec tsx src/cli.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

@@ -25,10 +25,10 @@ Day 1 = Sun Nov 29, Day 5 = Thu Dec 3. Dec 4 morning = submit by 12:00 PT (buffe
 - [x] 3.1 Child-process loader + stdio RPC for original/revived.
 - [x] 3.2 `outcomeEquals`. **[PBT]** reflexive, symmetric, detects injected difference.
 - [x] 3.3 Differential runner with fast-check, seed, shrinking, skip logic (R5, R11): three counts, prototype snapshot/restore. **[PBT]** self-vs-self always equivalent; mutated copy always diverges; a copy with a declared fix only diverges inside the class.
-- [ ] 3.4 Run-log writer + `runs/` layout.
-- [ ] 3.5 Custom agents (5) in `.kiro/agents/` with scoped tools. Medium output specs verified.
+- [x] 3.4 Run-log writer + `runs/` layout.
+- [x] 3.5 Custom agents (5) in `.kiro/agents/` with scoped tools. Medium output specs verified.
 - [ ] 3.6 **Resurrection #1** end-to-end locally. Commit run log. Fork/PR link.
-- [ ] 3.7 Hook: PostFileSave `packages/core/src/exorcist/**` → run exorcist tests.
+- [x] 3.7 Hook: PostFileSave `packages/core/src/exorcist/**` → run exorcist tests.
 
 ## Day 4 — Replay, certificate, second resurrection [DC]
 - [ ] 4.1 `/run/[pkg]/[id]` timeline replay with diffs/specs/tests (R6).

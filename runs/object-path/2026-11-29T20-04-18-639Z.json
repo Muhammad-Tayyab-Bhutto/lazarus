@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "2026-11-29T20-04-18-639Z",
+  "pkg": "object-path",
+  "originalVersion": "0.11.8",
+  "revivedVersion": "0.11.8",
+  "startedAt": "2026-11-29T20:04:18.640Z",
+  "events": [
+    {
+      "ts": "2026-11-29T20:04:18.986Z",
+      "bot": "coroner",
+      "action": "autopsy",
+      "status": "ok",
+      "summary": "Vitals 50/100, cause of death: abandoned",
+      "artifacts": [
+        {
+          "kind": "report",
+          "path": "/home/muhammadtayyabbhutto/Documents/lazarus/runs/object-path/2026-11-29T20-04-18-639Z.json"
+        }
+      ]
+    }
+  ],
+  "autopsy": {
+    "pkg": "object-path",
+    "repo": {
+      "owner": "mariocasciaro",
+      "name": "object-path"
+    },
+    "generatedAt": "2026-11-29T20:04:18.499Z",
+    "lastCommit": {
+      "ok": true,
+      "value": "2021-09-16T11:00:33Z"
+    },
+    "lastPublish": {
+      "ok": true,
+      "value": "2021-09-16T11:00:37.576Z"
+    },
+    "latestVersion": {
+      "ok": true,
+      "value": "0.11.8"
+    },
+    "deprecated": {
+      "ok": true,
+      "value": false
+    },
+    "archived": {
+      "ok": true,
+      "value": false
+    },
+    "ciStatus": {
+      "ok": true,
+      "value": "none"
+    },
+    "weeklyDownloads": {
+      "ok": true,
+      "value": 3030287
+    },
+    "dependencies": {
+      "ok": true,
+      "value": []
+    },
+    "cves": {
+      "ok": true,
+      "value": []
+    },
+    "vitals": {
+      "score": 50,
+      "breakdown": {
+        "publish": 35,
+        "commit": 15,
+        "deprecated": 0,
+        "archived": 0,
+        "cves": 0,
+        "deps": 0,
+        "ci": 0
+      }
+    },
+    "causeOfDeath": "abandoned",
+    "evidence": [
+      "Last published 62 months ago",
+      "Last commit 62 months ago"
+    ]
+  }
+}
