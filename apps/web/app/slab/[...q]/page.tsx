@@ -26,8 +26,10 @@ function Val<T>({ f, render }: { f: Field<T>; render: (v: T) => React.ReactNode 
 }
 const ago = (iso: string) => {
   const d = new Date(iso);
-  const months = Math.max(0, Math.round((Date.now() - d.getTime()) / (30.44 * 864e5)));
-  return `${d.toISOString().slice(0, 10)} (${months >= 24 ? `${(months / 12).toFixed(1)} years` : `${months} months`} ago)`;
+  const days = Math.max(0, Math.floor((Date.now() - d.getTime()) / 864e5));
+  const months = Math.round(days / 30.44);
+  const rel = days < 1 ? 'today' : days < 45 ? `${days} day${days === 1 ? '' : 's'} ago` : months >= 24 ? `${(months / 12).toFixed(1)} years ago` : `${months} months ago`;
+  return `${d.toISOString().slice(0, 10)} (${rel})`;
 };
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
