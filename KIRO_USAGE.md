@@ -1,0 +1,23 @@
+# KIRO_USAGE
+
+Running log of how each Kiro feature was used, why, and how it differed from vibe coding.
+
+## Specs
+- **What:** `.kiro/specs/lazarus/{requirements,design,tasks}.md` written first; code follows `tasks.md`.
+- **Why:** The 5-day deadline needs a demo-critical ordering fixed up front.
+- **Vs vibe coding:** Each task has a demo and a test; scope cuts were decided in advance (see "Cut order").
+
+## Steering
+- **What:** `.kiro/steering/{product,tech,structure,design-system}.md` always included; `exorcist.md` is `fileMatch` on `packages/core/src/exorcist/**`.
+- **Why:** Keeps stack, design tokens and harness rules consistent across sessions.
+- **Vs vibe coding:** Conventions don't have to be re-prompted each time.
+
+## Task log
+- Task 1: scaffolded pnpm workspace. Steering `tech.md` decided TS strict + vitest + fast-check, so no tool choices were re-discussed.
+- Task 2 (schemas): zod schemas are the single source of truth; TS types come from `z.infer`. The design.md data shapes were implemented 1:1, so no drift between spec and code. PBT: generated RunLogs always parse. A flaky counterexample (fast-check generated `Infinity`) was caught by the property test and fixed in the generator.
+- Task 3 (parseInput): requirements R1.1/R1.2 map directly to test cases. PBT: never throws, canonical output re-parses to itself (found nothing, but guards the idempotence of `.git` stripping).
+- Task 4 (http + clients): R2.3/2.4/2.6 (timeout, rate limit, 1h cache) implemented in `http.ts`; stale cache is served on 429/5xx. Dev note: this machine's network needs `NODE_OPTIONS=--network-family-autoselection-attempt-timeout=5000` for Node fetch.
+- Task 5 (vitals): scoring table from design.md. PBT: bounds 0..100, monotonic in staleness and CVEs. left-pad scores 20.
+- Task 6 (autopsy + API): `Promise.allSettled`-style degradation tested with injected fetch. `GET /api/autopsy?q=` verified with curl: full report, 400 BAD_INPUT, 404 NOT_FOUND.
+- Task 7 (theme + Heartbeat): `design-system.md` steering supplied exact tokens; two were adjusted for WCAG AA (blood `#E0584A`, muted `#8A958F`), documented in `globals.css`. Heartbeat is CSS-only and static under `prefers-reduced-motion`. Verified by headless-Chrome screenshot. The spec's flatline threshold (score < 20) was changed to < 50 in requirements.md after real data (left-pad scores 20).
+- Task 8 (Intake + Slab): `@lazarus/core/client` is a browser-safe entry so the intake form can validate with the same `parseInput` as the server. Slab renders every `Field` failure as "unknown (reason)" per R3.4. Verified against live left-pad data.

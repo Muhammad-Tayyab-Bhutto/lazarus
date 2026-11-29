@@ -1,0 +1,10 @@
+node_modules
+.next
+.cache
+.lazarus
+*.log
+.env
+.env.local
+.vercel
+coverage
+# NOTE: .kiro must never be ignored (hackathon requirement)

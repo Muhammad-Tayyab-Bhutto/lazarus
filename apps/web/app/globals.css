@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #07090a;
+  --color-surface: #0f1412;
+  --color-surface-2: #151c19;
+  --color-monitor: #39ff88;
+  --color-bone: #e8e4d8;
+  --color-blood: #e0584a; /* lifted from #C2412D for AA contrast on near-black text; border/fill use blood-deep */
+  --color-blood-deep: #c2412d;
+  --color-muted: #8a958f; /* lifted from #6B7570 to pass AA on bg */
+  --color-line: #24302b;
+  --font-display: var(--font-serif), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-mono-face), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+html { background: var(--color-bg); color: var(--color-bone); }
+body {
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(57, 255, 136, 0.07), transparent 60%),
+    var(--color-bg);
+}
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.01em; }
+
+/* CRT scanlines: static, subtle, never over content interactions */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, 0.12) 3px);
+  mix-blend-mode: multiply;
+}
+
+:focus-visible { outline: 2px solid var(--color-monitor); outline-offset: 3px; border-radius: 2px; }
+::selection { background: var(--color-monitor); color: var(--color-bg); }
+
+/* Heartbeat */
+.hb-trace { stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.hb-glow { filter: drop-shadow(0 0 4px rgba(57, 255, 136, 0.8)); }
+@keyframes hb-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.hb-scroll { animation: hb-scroll 3.2s linear infinite; }
+@keyframes hb-rise { from { opacity: 0.2; } to { opacity: 1; } }
+.hb-rise { animation: hb-rise 1.2s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-scroll, .hb-rise { animation: none; }
+}

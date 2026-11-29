@@ -1,0 +1,25 @@
+{
+  "name": "@lazarus/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest --run",
+    "typecheck": "tsc -p .",
+    "probe": "tsx scripts/probe.ts"
+  },
+  "dependencies": {
+    "fast-check": "^4.11.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts"
+  }
+}
