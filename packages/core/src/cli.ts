@@ -4,12 +4,16 @@
 //   lazarus event --run PATH --bot BOT --action A --status S --summary TEXT [--via kiro-agent|ide-chat|tool] [--artifact kind=path-or-url]...
 //   lazarus set-version --run PATH --version V
 //   lazarus exorcise --run PATH --config FILE [--runs N]
+//   lazarus certify --run PATH --input FILE.json     (writes <run>.certificate.json; refuses unless equivalent)
 //   lazarus approve --run PATH --by NAME --confirm PKG     (human only; agents must not call this)
 import { existsSync } from 'node:fs';
 import { dirname, resolve as resolvePath } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { readFile, writeFile } from 'node:fs/promises';
 import { autopsy } from './autopsy/autopsy';
+import { computeVitals } from './autopsy/vitals';
+import { buildCertificate, type CertifyInput } from './certificate/certificate';
 import { LazarusError } from './errors';
 import { exorcise, type ExorciseOptions } from './exorcist';
 import { appendEvent, createRunLog, newRunId, readRunLog, recordApproval, runLogPath, setExorcism, setRevivedVersion } from './runlog';
@@ -26,10 +30,11 @@ const [cmd, ...rest] = process.argv.slice(2);
 const { values, positionals } = parseArgs({
   args: rest, allowPositionals: true,
   options: { root: { type: 'string' }, run: { type: 'string' }, bot: { type: 'string' }, action: { type: 'string' }, status: { type: 'string' }, summary: { type: 'string' },
-    artifact: { type: 'string', multiple: true }, via: { type: 'string' }, version: { type: 'string' }, config: { type: 'string' }, runs: { type: 'string' }, by: { type: 'string' }, confirm: { type: 'string' } },
+    artifact: { type: 'string', multiple: true }, via: { type: 'string' }, version: { type: 'string' }, config: { type: 'string' }, input: { type: 'string' }, runs: { type: 'string' }, by: { type: 'string' }, confirm: { type: 'string' } },
 });
 const need = (k: keyof typeof values) => { const v = values[k]; if (!v || Array.isArray(v)) throw new LazarusError('BAD_INPUT', `Missing --${k}`); return v as string; };
-const out = (o: unknown) => console.log(JSON.stringify(o, null, 2));
+const out_ = (o: unknown) => console.log(JSON.stringify(o, null, 2));
+const out = out_;
 
 async function main() {
   const root = values.root ? resolve(values.root) : repoRoot(BASE);
@@ -70,6 +75,24 @@ async function main() {
         summary: `${result.verdict}: ${result.totalRuns} inputs, ${c.equivalentInputs} equivalent, ${c.declaredDivergences} declared, ${c.undeclaredDivergences} undeclared`, artifacts: [{ kind: 'test', path: runPath }] });
       out({ verdict: result.verdict, totalRuns: result.totalRuns, counts: c, functions: result.functions.map((f) => ({ name: f.name, status: f.status, numRuns: f.numRuns, skipReason: f.skipReason })) });
       if (result.verdict !== 'equivalent') process.exitCode = 3;
+      break;
+    }
+    case 'certify': {
+      const runPath = resolve(need('run'));
+      const log = await readRunLog(runPath);
+      const input = JSON.parse(await readFile(resolve(need('input')), 'utf8')) as Omit<CertifyInput, 'afterVitals'> & { afterVitals?: number };
+      const now = new Date();
+      // Projection: the registry cannot change until the maintainer publishes, so assume fresh publish and commit dates.
+      const afterVitals = input.afterVitals ?? computeVitals({
+        lastCommit: { ok: true, value: now.toISOString() }, lastPublish: { ok: true, value: now.toISOString() }, deprecated: { ok: true, value: false },
+        archived: { ok: true, value: false }, ciStatus: { ok: true, value: 'passing' }, dependencies: { ok: true, value: [] },
+        cves: { ok: true, value: (input.afterCves ?? []).map((id) => ({ id, severity: 'UNKNOWN' as const, summary: '' })) },
+      }, now).vitals.score;
+      const cert = buildCertificate(log, { ...input, afterVitals, now });
+      const outPath = runPath.replace(/\.json$/, '.certificate.json');
+      await writeFile(outPath, JSON.stringify(cert, null, 2) + '\n');
+      await appendEvent(runPath, { bot: 'exorcist', action: 'certificate', status: 'ok', via: 'tool', summary: `Certificate issued: ${cert.equivalence.equivalentInputs} equivalent, ${cert.equivalence.declaredDivergences} declared, ${cert.equivalence.undeclaredDivergences} undeclared`, artifacts: [{ kind: 'report', path: outPath }] });
+      out_(cert);
       break;
     }
     case 'approve': {

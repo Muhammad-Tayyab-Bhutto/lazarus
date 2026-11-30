@@ -9,7 +9,8 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "dev": "pnpm --filter @lazarus/web dev",
     "build": "pnpm --filter @lazarus/web build",
-    "lazarus": "pnpm --silent --filter @lazarus/core exec tsx src/cli.ts"
+    "lazarus": "pnpm --silent --filter @lazarus/core exec tsx src/cli.ts",
+    "fixtures": "node scripts/sync-fixtures.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

@@ -1,0 +1,1071 @@
+From d8562ca71754ec1bfd41ab2c891505b1da755ea7 Mon Sep 17 00:00:00 2001
+From: LAZARUS Surgeon <lazarus@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 18:22:48 +0500
+Subject: [PATCH] Resurrect: TypeScript port, dual CJS/ESM + UMD build, bundled
+ types, modern CI
+
+Behavior is unchanged from 0.11.8 (all 90 upstream tests pass unmodified).
+- src/index.ts: line-by-line TypeScript port
+- esbuild build: dist/index.cjs, dist/index.mjs, dist/object-path.umd.js, .d.cts/.d.mts
+- index.js kept as a shim for require('object-path/index.js')
+- Tests run on node:test via a globals shim; mocha, nyc, coveralls removed
+- GitHub Actions CI on Node 20/22/24 replaces Travis
+- npm audit: 32 advisories (6 critical) -> 0
+- version 0.12.0 (proposed)
+---
+ .github/workflows/ci.yml                |  21 ++
+ .gitignore                              |   1 +
+ .kiro/specs/object-path/design.md       |  35 +++
+ .kiro/specs/object-path/requirements.md |  49 ++++
+ .kiro/specs/object-path/tasks.md        |  11 +
+ .kiro/steering/object-path.md           |   4 +
+ .travis.yml                             |   7 -
+ README.md                               |   6 +-
+ index.js                                | 324 +---------------------
+ package.json                            |  45 +++-
+ scripts/build.mjs                       |  40 +++
+ scripts/test-globals.mjs                |   3 +
+ src/cjs.ts                              |   3 +
+ src/index.ts                            | 345 ++++++++++++++++++++++++
+ tsconfig.json                           |  13 +
+ 15 files changed, 567 insertions(+), 340 deletions(-)
+ create mode 100644 .github/workflows/ci.yml
+ create mode 100644 .kiro/specs/object-path/design.md
+ create mode 100644 .kiro/specs/object-path/requirements.md
+ create mode 100644 .kiro/specs/object-path/tasks.md
+ create mode 100644 .kiro/steering/object-path.md
+ delete mode 100755 .travis.yml
+ create mode 100644 scripts/build.mjs
+ create mode 100644 scripts/test-globals.mjs
+ create mode 100644 src/cjs.ts
+ create mode 100644 src/index.ts
+ create mode 100644 tsconfig.json
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+new file mode 100644
+index 0000000..47e5999
+--- /dev/null
++++ b/.github/workflows/ci.yml
+@@ -0,0 +1,21 @@
++name: CI
++on:
++  push:
++    branches: [master]
++  pull_request:
++jobs:
++  test:
++    runs-on: ubuntu-latest
++    strategy:
++      matrix:
++        node: [20, 22, 24]
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: ${{ matrix.node }}
++          cache: npm
++      - run: npm ci
++      - run: npm run typecheck
++      - run: npm test
++      - run: npm audit --audit-level=high
+diff --git a/.gitignore b/.gitignore
+index 6c08781..2b5f721 100755
+--- a/.gitignore
++++ b/.gitignore
+@@ -6,3 +6,4 @@ generated
+ coverage
+ .DS_Store
+ .nyc_output
++dist
+diff --git a/.kiro/specs/object-path/design.md b/.kiro/specs/object-path/design.md
+new file mode 100644
+index 0000000..92f836d
+--- /dev/null
++++ b/.kiro/specs/object-path/design.md
+@@ -0,0 +1,35 @@
++# Design: object-path revival
++
++## Current structure (0.11.8)
++- Single UMD file `index.js` (320 lines): helpers (`isEmpty`, `isObject`, `isArray`, `getKey`), `factory(options)` returning `objectPath`, and `mod = factory()` with `mod.create` and `mod.withInheritedProps`.
++- `hasShallowProperty` / `getShallowPropertySafely` are chosen once per instance from `options.includeInheritedProps`.
++
++## Target structure
++```
++src/index.ts          # faithful TypeScript port of factory(); default export is the instance
++src/cjs.ts            # `export = mod` entry so require() returns the function itself
++dist/index.cjs        # esbuild, format=cjs
++dist/index.mjs        # esbuild, format=esm
++dist/object-path.umd.js  # esbuild iife, global `objectPath` (browser/AMD users)
++dist/index.d.ts, index.d.cts
++index.js              # shim: module.exports = require('./dist/index.cjs')
++```
++
++## Quirks that MUST be preserved (the Exorcist checks all of these)
++1. `getKey` uses `parseInt(key).toString() === key`: `"01"` and `"1e3"` stay strings, `"-0"` stays a string, `"9007199254740993"` stays a string (precision loss).
++2. `set` returns the *previous* value, not the object.
++3. Numeric paths are wrapped before the emptiness check, so `get(obj, 0)` reads key `0` and `get(obj, NaN)` reads key `NaN`; neither is "empty".
++4. `insert` and `push` mutate and return `undefined`.
++5. `has` on arrays uses `j < obj.length` only for number keys; string keys on arrays use `hasOwnProperty`.
++6. `empty` returns the *old* value only through `set` (primitives); arrays and objects return `undefined`.
++7. Error message text of the magic-property guard.
++8. Proxy created by `objectPath(obj)` binds `Object.keys(objectPath)` at call time and skips `create`.
++
++## Changes allowed
++Tooling, packaging, types and tests only. No behavior change. No new public functions. No removal of the UMD global.
++
++## Divergence contract
++None. Rationale: 0.11.8 already contains the fixes for CVE-2020-15256 and CVE-2021-23434; osv.dev reports no open advisory for 0.11.8.
++
++## Verification plan (Exorcist)
++Functions: `get, set, has, del, push, insert, empty, ensureExists, coalesce` on `default`, plus the same calls through `withInheritedProps` and `create({includeInheritedProps:true})`. Generators draw keys from a small shared alphabet (`a b c 0 1 01 __proto__ constructor prototype`) so lookups hit, mix path forms (string, array, number), and include `undefined`, `null`, NaN, sparse arrays and falsy values. Outcomes compare return value, thrown error name and message, and the mutated arguments.
+diff --git a/.kiro/specs/object-path/requirements.md b/.kiro/specs/object-path/requirements.md
+new file mode 100644
+index 0000000..6f43ba6
+--- /dev/null
++++ b/.kiro/specs/object-path/requirements.md
+@@ -0,0 +1,49 @@
++# Requirements: object-path 0.11.8 (revived)
++
++Source of truth: `index.js`, `test.js` (90 tests), README. Every requirement below is observable through the public API and will be checked by differential testing against the published 0.11.8.
++
++Glossary: **path** = dotted string, number, or array of string/number keys. **default mode** = `objectPath` and `create()`. **inherited mode** = `withInheritedProps` and `create({includeInheritedProps:true})`.
++
++## R1. Module surface
++1. THE package SHALL export a function-object `objectPath(obj)` with methods `has, ensureExists, set, insert, empty, push, coalesce, get, del`, plus `create(options)` and `withInheritedProps`.
++2. WHEN called as `objectPath(obj)`, THE package SHALL return a proxy with every method bound to `obj`, excluding `create`.
++3. THE package SHALL load as CommonJS (`require`), ES module (`import`), AMD, and as the browser global `objectPath`.
++
++## R2. Path handling
++1. WHEN `path` is a number, THE package SHALL treat it as `[path]`.
++2. WHEN `path` is a string, THE package SHALL split it on `.` (a string without dots is one key).
++3. WHEN a key is a string equal to `String(parseInt(key))` (e.g. `"0"`, `"12"`, not `"01"`), THE package SHALL treat it as the integer key.
++4. THE package SHALL accept unicode keys and keys containing dots when given as array elements.
++
++## R3. get(obj, path, default)
++1. IF `path` is empty (`""`, `[]`, `undefined`, `null`, `0` is NOT empty), THEN `get` SHALL return `obj`.
++2. IF `obj` is `null` or `undefined`, THEN `get` SHALL return `default`.
++3. IF any segment is missing, THEN `get` SHALL return `default` (`undefined` if omitted).
++4. IN default mode `get` SHALL read own properties only (array indices count as own for number keys).
++5. IN inherited mode `get` SHALL read inherited properties and SHALL throw `Error("For security reasons, object's magic properties cannot be set")` for `__proto__`, `prototype`, and `constructor` when the value is a function.
++
++## R4. set(obj, path, value, doNotReplace)
++1. `set` SHALL return the previous value at the final key (`undefined` if there was none), and SHALL return `obj` when `path` is empty.
++2. WHEN an intermediate segment is `undefined`, `set` SHALL create `[]` if the next key is a number, otherwise `{}`.
++3. WHEN `doNotReplace` is truthy and a value exists at the final key, `set` SHALL leave it unchanged.
++4. IN default mode `set` SHALL NOT write through inherited properties (including `__proto__`); the object's own property is created instead.
++5. IN inherited mode `set` SHALL throw the magic-property error from R3.5.
++
++## R5. Other mutators
++1. `ensureExists(obj, path, value)` SHALL equal `set(obj, path, value, true)`.
++2. `push(obj, path, ...values)` and `insert(obj, path, value, at)` SHALL create an array at `path` when the current value is not an array; `insert` SHALL coerce `at` with `~~at`.
++3. `empty(obj, path)` SHALL: return `undefined` for empty path, `null` obj or falsy current value; reset strings to `""`, booleans to `false`, numbers to `0`; truncate arrays in place; delete own properties of plain objects (inherited mode: all `hasShallowProperty`); set any other type to `null`.
++4. `del(obj, path)` SHALL return `obj`; remove array items with `splice`; `delete` object keys; do nothing for missing or inherited keys in default mode.
++5. `coalesce(obj, paths, default)` SHALL return the first value that is not `undefined`, including falsy values.
++
++## R6. has(obj, path)
++1. `has` SHALL return `!!obj` for an empty path.
++2. IN default mode `has` SHALL be true only for own properties (arrays: number keys below `length`); IN inherited mode it SHALL use the `in` operator.
++3. `has` SHALL distinguish a missing key from a key whose value is `undefined`.
++
++## R7. Revival goals (non-functional)
++1. THE build SHALL pass on Node 20, 22 and 24 in GitHub Actions.
++2. `npm audit` of the dev dependency tree SHALL report zero advisories after revival (baseline: 32, 6 critical).
++3. THE package SHALL ship first-party TypeScript types, an `exports` map, and keep `require('object-path/index.js')` working.
++4. THE existing 90 upstream tests SHALL pass unchanged against the built CommonJS output.
++5. THE revived package SHALL be behaviorally equivalent to 0.11.8 for every exported function, in both modes, as proven by the Exorcist (zero undeclared divergences). No divergence contract is declared: object-path 0.11.8 has no open advisory.
+diff --git a/.kiro/specs/object-path/tasks.md b/.kiro/specs/object-path/tasks.md
+new file mode 100644
+index 0000000..4d834fc
+--- /dev/null
++++ b/.kiro/specs/object-path/tasks.md
+@@ -0,0 +1,11 @@
++# Tasks: object-path revival (for the Surgeon)
++
++- [ ] 1. Baseline: run upstream `npm test` on the untouched clone and record the result (90 passing) and `npm audit` counts.
++- [ ] 2. Port `index.js` to `src/index.ts` line by line, typed loosely (`any` for user objects). Do not "improve" logic.
++- [ ] 3. Add `src/cjs.ts` and a build script using esbuild producing `dist/index.cjs`, `dist/index.mjs`, `dist/object-path.umd.js`; generate `.d.ts` / `.d.cts`.
++- [ ] 4. Replace `index.js` with a shim to `dist/index.cjs`; add the `exports` map; keep `main`.
++- [ ] 5. Point `test.js` at the built CJS output (one-line change) and keep all 90 tests unchanged.
++- [ ] 6. Tooling: mocha to current, nyc to c8, remove coveralls and `.travis.yml`, add `.github/workflows/ci.yml` (Node 20/22/24), refresh README badges.
++- [ ] 7. `npm audit` must be clean; record before/after.
++- [ ] 8. Bump version to 0.12.0 (proposed; maintainer decides) and call `pnpm lazarus set-version`.
++- [ ] 9. Hand the working copy to the Exorcist.
+diff --git a/.kiro/steering/object-path.md b/.kiro/steering/object-path.md
+new file mode 100644
+index 0000000..7407993
+--- /dev/null
++++ b/.kiro/steering/object-path.md
+@@ -0,0 +1,4 @@
++# object-path steering
++- Behavior is frozen at 0.11.8. If a test or the Exorcist disagrees with the TypeScript port, the port is wrong.
++- Keep the source readable by the original author: same function names, same order, minimal typing noise.
++- No runtime dependencies. Dev tooling only.
+diff --git a/.travis.yml b/.travis.yml
+deleted file mode 100755
+index ab914a6..0000000
+--- a/.travis.yml
++++ /dev/null
+@@ -1,7 +0,0 @@
+-sudo: false
+-language: node_js
+-node_js:
+-  - "10"
+-  - "12"
+-  - "14"
+-after_script: NODE_ENV=test istanbul cover ./node_modules/mocha/bin/_mocha --report lcovonly -- -R spec && cat ./coverage/lcov.info | ./node_modules/coveralls/bin/coveralls.js && rm -rf ./coverage
+diff --git a/README.md b/README.md
+index c26c2d2..6d064f3 100644
+--- a/README.md
++++ b/README.md
+@@ -6,12 +6,12 @@ object-path
+ Access deep properties using a path
+ 
+ [![NPM version](https://badge.fury.io/js/object-path.png)](http://badge.fury.io/js/object-path)
+-[![Build Status](https://travis-ci.org/mariocasciaro/object-path.png)](https://travis-ci.org/mariocasciaro/object-path)
+-[![Coverage Status](https://coveralls.io/repos/mariocasciaro/object-path/badge.png)](https://coveralls.io/r/mariocasciaro/object-path)
+-[![devDependency Status](https://david-dm.org/mariocasciaro/object-path/dev-status.svg)](https://david-dm.org/mariocasciaro/object-path#info=devDependencies)
++[![CI](https://github.com/mariocasciaro/object-path/actions/workflows/ci.yml/badge.svg)](https://github.com/mariocasciaro/object-path/actions/workflows/ci.yml)
+ ![Downloads](http://img.shields.io/npm/dm/object-path.svg)
+ 
+ ## Changelog
++### 0.12.0
++* **Resurrection release.** Rewritten in TypeScript with first-party type definitions, dual CommonJS/ESM package (`exports` map), and a UMD build for browsers/AMD. **No behavior changes**: every exported function was differentially tested against 0.11.8 with fast-check (see the pull request for the certificate). Dev tooling replaced (mocha/nyc/coveralls/Travis removed in favor of Node's test runner and GitHub Actions); `npm audit` went from 32 advisories to 0.
+ 
+ ### 0.11.8
+ 
+diff --git a/index.js b/index.js
+index 377cbe0..9e650f5 100644
+--- a/index.js
++++ b/index.js
+@@ -1,320 +1,4 @@
+-(function (root, factory) {
+-  'use strict'
+-
+-  /*istanbul ignore next:cant test*/
+-  if (typeof module === 'object' && typeof module.exports === 'object') {
+-    module.exports = factory()
+-  } else if (typeof define === 'function' && define.amd) {
+-    // AMD. Register as an anonymous module.
+-    define([], factory)
+-  } else {
+-    // Browser globals
+-    root.objectPath = factory()
+-  }
+-})(this, function () {
+-  'use strict'
+-
+-  var toStr = Object.prototype.toString
+-
+-  function hasOwnProperty (obj, prop) {
+-    if (obj == null) {
+-      return false
+-    }
+-    //to handle objects with null prototypes (too edge case?)
+-    return Object.prototype.hasOwnProperty.call(obj, prop)
+-  }
+-
+-  function isEmpty (value) {
+-    if (!value) {
+-      return true
+-    }
+-    if (isArray(value) && value.length === 0) {
+-      return true
+-    } else if (typeof value !== 'string') {
+-      for (var i in value) {
+-        if (hasOwnProperty(value, i)) {
+-          return false
+-        }
+-      }
+-      return true
+-    }
+-    return false
+-  }
+-
+-  function toString (type) {
+-    return toStr.call(type)
+-  }
+-
+-  function isObject (obj) {
+-    return typeof obj === 'object' && toString(obj) === '[object Object]'
+-  }
+-
+-  var isArray = Array.isArray || function (obj) {
+-    /*istanbul ignore next:cant test*/
+-    return toStr.call(obj) === '[object Array]'
+-  }
+-
+-  function isBoolean (obj) {
+-    return typeof obj === 'boolean' || toString(obj) === '[object Boolean]'
+-  }
+-
+-  function getKey (key) {
+-    var intKey = parseInt(key)
+-    if (intKey.toString() === key) {
+-      return intKey
+-    }
+-    return key
+-  }
+-
+-  function factory (options) {
+-    options = options || {}
+-
+-    var objectPath = function (obj) {
+-      return Object.keys(objectPath).reduce(function (proxy, prop) {
+-        if (prop === 'create') {
+-          return proxy
+-        }
+-
+-        /*istanbul ignore else*/
+-        if (typeof objectPath[prop] === 'function') {
+-          proxy[prop] = objectPath[prop].bind(objectPath, obj)
+-        }
+-
+-        return proxy
+-      }, {})
+-    }
+-
+-    var hasShallowProperty
+-    if (options.includeInheritedProps) {
+-      hasShallowProperty = function () {
+-        return true
+-      }
+-    } else {
+-      hasShallowProperty = function (obj, prop) {
+-        return (typeof prop === 'number' && Array.isArray(obj)) || hasOwnProperty(obj, prop)
+-      }
+-    }
+-
+-    function getShallowProperty (obj, prop) {
+-      if (hasShallowProperty(obj, prop)) {
+-        return obj[prop]
+-      }
+-    }
+-
+-    var getShallowPropertySafely
+-    if (options.includeInheritedProps) {
+-      getShallowPropertySafely = function (obj, currentPath) {
+-        if (typeof currentPath !== 'string' && typeof currentPath !== 'number') {
+-          currentPath = String(currentPath)
+-        }
+-        var currentValue = getShallowProperty(obj, currentPath)
+-        if (currentPath === '__proto__' || currentPath === 'prototype' ||
+-          (currentPath === 'constructor' && typeof currentValue === 'function')) {
+-          throw new Error('For security reasons, object\'s magic properties cannot be set')
+-        }
+-        return currentValue
+-      }
+-    } else {
+-      getShallowPropertySafely = function (obj, currentPath) {
+-        return getShallowProperty(obj, currentPath)
+-      }
+-    }
+-
+-    function set (obj, path, value, doNotReplace) {
+-      if (typeof path === 'number') {
+-        path = [path]
+-      }
+-      if (!path || path.length === 0) {
+-        return obj
+-      }
+-      if (typeof path === 'string') {
+-        return set(obj, path.split('.').map(getKey), value, doNotReplace)
+-      }
+-      var currentPath = path[0]
+-      var currentValue = getShallowPropertySafely(obj, currentPath)
+-      if (path.length === 1) {
+-        if (currentValue === void 0 || !doNotReplace) {
+-          obj[currentPath] = value
+-        }
+-        return currentValue
+-      }
+-
+-      if (currentValue === void 0) {
+-        //check if we assume an array
+-        if (typeof path[1] === 'number') {
+-          obj[currentPath] = []
+-        } else {
+-          obj[currentPath] = {}
+-        }
+-      }
+-
+-      return set(obj[currentPath], path.slice(1), value, doNotReplace)
+-    }
+-
+-    objectPath.has = function (obj, path) {
+-      if (typeof path === 'number') {
+-        path = [path]
+-      } else if (typeof path === 'string') {
+-        path = path.split('.')
+-      }
+-
+-      if (!path || path.length === 0) {
+-        return !!obj
+-      }
+-
+-      for (var i = 0; i < path.length; i++) {
+-        var j = getKey(path[i])
+-
+-        if ((typeof j === 'number' && isArray(obj) && j < obj.length) ||
+-          (options.includeInheritedProps ? (j in Object(obj)) : hasOwnProperty(obj, j))) {
+-          obj = obj[j]
+-        } else {
+-          return false
+-        }
+-      }
+-
+-      return true
+-    }
+-
+-    objectPath.ensureExists = function (obj, path, value) {
+-      return set(obj, path, value, true)
+-    }
+-
+-    objectPath.set = function (obj, path, value, doNotReplace) {
+-      return set(obj, path, value, doNotReplace)
+-    }
+-
+-    objectPath.insert = function (obj, path, value, at) {
+-      var arr = objectPath.get(obj, path)
+-      at = ~~at
+-      if (!isArray(arr)) {
+-        arr = []
+-        objectPath.set(obj, path, arr)
+-      }
+-      arr.splice(at, 0, value)
+-    }
+-
+-    objectPath.empty = function (obj, path) {
+-      if (isEmpty(path)) {
+-        return void 0
+-      }
+-      if (obj == null) {
+-        return void 0
+-      }
+-
+-      var value, i
+-      if (!(value = objectPath.get(obj, path))) {
+-        return void 0
+-      }
+-
+-      if (typeof value === 'string') {
+-        return objectPath.set(obj, path, '')
+-      } else if (isBoolean(value)) {
+-        return objectPath.set(obj, path, false)
+-      } else if (typeof value === 'number') {
+-        return objectPath.set(obj, path, 0)
+-      } else if (isArray(value)) {
+-        value.length = 0
+-      } else if (isObject(value)) {
+-        for (i in value) {
+-          if (hasShallowProperty(value, i)) {
+-            delete value[i]
+-          }
+-        }
+-      } else {
+-        return objectPath.set(obj, path, null)
+-      }
+-    }
+-
+-    objectPath.push = function (obj, path /*, values */) {
+-      var arr = objectPath.get(obj, path)
+-      if (!isArray(arr)) {
+-        arr = []
+-        objectPath.set(obj, path, arr)
+-      }
+-
+-      arr.push.apply(arr, Array.prototype.slice.call(arguments, 2))
+-    }
+-
+-    objectPath.coalesce = function (obj, paths, defaultValue) {
+-      var value
+-
+-      for (var i = 0, len = paths.length; i < len; i++) {
+-        if ((value = objectPath.get(obj, paths[i])) !== void 0) {
+-          return value
+-        }
+-      }
+-
+-      return defaultValue
+-    }
+-
+-    objectPath.get = function (obj, path, defaultValue) {
+-      if (typeof path === 'number') {
+-        path = [path]
+-      }
+-      if (!path || path.length === 0) {
+-        return obj
+-      }
+-      if (obj == null) {
+-        return defaultValue
+-      }
+-      if (typeof path === 'string') {
+-        return objectPath.get(obj, path.split('.'), defaultValue)
+-      }
+-
+-      var currentPath = getKey(path[0])
+-      var nextObj = getShallowPropertySafely(obj, currentPath)
+-      if (nextObj === void 0) {
+-        return defaultValue
+-      }
+-
+-      if (path.length === 1) {
+-        return nextObj
+-      }
+-
+-      return objectPath.get(obj[currentPath], path.slice(1), defaultValue)
+-    }
+-
+-    objectPath.del = function del (obj, path) {
+-      if (typeof path === 'number') {
+-        path = [path]
+-      }
+-
+-      if (obj == null) {
+-        return obj
+-      }
+-
+-      if (isEmpty(path)) {
+-        return obj
+-      }
+-      if (typeof path === 'string') {
+-        return objectPath.del(obj, path.split('.'))
+-      }
+-
+-      var currentPath = getKey(path[0])
+-      getShallowPropertySafely(obj, currentPath)
+-      if (!hasShallowProperty(obj, currentPath)) {
+-        return obj
+-      }
+-
+-      if (path.length === 1) {
+-        if (isArray(obj)) {
+-          obj.splice(currentPath, 1)
+-        } else {
+-          delete obj[currentPath]
+-        }
+-      } else {
+-        return objectPath.del(obj[currentPath], path.slice(1))
+-      }
+-
+-      return obj
+-    }
+-
+-    return objectPath
+-  }
+-
+-  var mod = factory()
+-  mod.create = factory
+-  mod.withInheritedProps = factory({includeInheritedProps: true})
+-  return mod
+-})
++'use strict'
++// Kept so `require('object-path/index.js')` and tools that read `main` keep working.
++// The implementation lives in src/index.ts and is built to dist/ (see scripts/build.mjs).
++module.exports = require('./dist/index.cjs')
+diff --git a/package.json b/package.json
+index 90213b9..1e68651 100644
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "object-path",
+   "description": "Access deep object properties using a path",
+-  "version": "0.11.8",
++  "version": "0.12.0",
+   "author": {
+     "name": "Mario Casciaro"
+   },
+@@ -15,16 +15,17 @@
+   },
+   "devDependencies": {
+     "@mariocasciaro/benchpress": "^0.1.3",
+-    "chai": "^4.3.4",
+-    "coveralls": "^3.1.1",
+-    "mocha": "^9.1.0",
+-    "mocha-lcov-reporter": "^1.3.0",
+-    "nyc": "^15.1.0"
++    "chai": "^4.5.0",
++    "esbuild": "^0.25.0",
++    "typescript": "^5.6.0"
+   },
+   "scripts": {
+-    "test": "mocha test.js",
+-    "coveralls": "nyc npm test && nyc report --reporter=text-lcov | coveralls",
+-    "coverage": "nyc npm test",
++    "build": "node scripts/build.mjs",
++    "prepare": "npm run build",
++    "pretest": "npm run build",
++    "test": "node --import ./scripts/test-globals.mjs --test test.js",
++    "coverage": "node --import ./scripts/test-globals.mjs --test --experimental-test-coverage test.js",
++    "typecheck": "tsc -p . --noEmit",
+     "benchmark": "node benchmark.js"
+   },
+   "keywords": [
+@@ -44,5 +45,29 @@
+     "nested",
+     "key"
+   ],
+-  "license": "MIT"
++  "license": "MIT",
++  "main": "./index.js",
++  "module": "./dist/index.mjs",
++  "types": "./dist/index.d.cts",
++  "exports": {
++    ".": {
++      "import": {
++        "types": "./dist/index.d.mts",
++        "default": "./dist/index.mjs"
++      },
++      "require": {
++        "types": "./dist/index.d.cts",
++        "default": "./dist/index.cjs"
++      }
++    },
++    "./index.js": "./index.js",
++    "./package.json": "./package.json"
++  },
++  "files": [
++    "dist",
++    "index.js",
++    "README.md",
++    "LICENSE",
++    "SECURITY.md"
++  ]
+ }
+diff --git a/scripts/build.mjs b/scripts/build.mjs
+new file mode 100644
+index 0000000..9dd1a41
+--- /dev/null
++++ b/scripts/build.mjs
+@@ -0,0 +1,40 @@
++// Builds dist/: CommonJS, ESM, a UMD file (CJS / AMD / browser global like 0.11.8), and type declarations.
++import { build } from 'esbuild';
++import { execFileSync } from 'node:child_process';
++import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++
++rmSync('dist', { recursive: true, force: true });
++mkdirSync('dist', { recursive: true });
++const common = { bundle: true, target: 'es2018', logLevel: 'warning' };
++
++await build({ ...common, entryPoints: ['src/cjs.ts'], format: 'cjs', outfile: 'dist/index.cjs' });
++await build({ ...common, entryPoints: ['src/index.ts'], format: 'esm', outfile: 'dist/index.mjs' });
++
++// UMD: same wrapper shape as the original index.js (module.exports, AMD define, or root.objectPath).
++const iife = await build({ ...common, entryPoints: ['src/index.ts'], format: 'iife', globalName: '__objectPath', write: false });
++const body = iife.outputFiles[0].text;
++writeFileSync('dist/object-path.umd.js', `(function (root, factory) {
++  'use strict'
++  if (typeof module === 'object' && typeof module.exports === 'object') {
++    module.exports = factory()
++  } else if (typeof define === 'function' && define.amd) {
++    define([], factory)
++  } else {
++    root.objectPath = factory()
++  }
++})(this, function () {
++${body}
++  return __objectPath.default
++})
++`);
++
++execFileSync('npx', ['tsc', '-p', '.'], { stdio: 'inherit' });
++copyFileSync('dist/types/index.d.ts', 'dist/index.d.mts');
++// CommonJS consumers get `export =` so `import op = require('object-path')` and esModuleInterop both work.
++const dts = readFileSync('dist/types/index.d.ts', 'utf8');
++const names = [...dts.matchAll(/^export (?:interface|type) (\w+)/gm)].map((m) => m[1]);
++writeFileSync('dist/index.d.cts', dts
++  .replace(/^export (interface|type) /gm, '$1 ')
++  .replace('export default mod;', `declare namespace mod {\n  export type { ${names.join(', ')} };\n}\nexport = mod;`));
++rmSync('dist/types', { recursive: true });
++console.log('built dist/');
+diff --git a/scripts/test-globals.mjs b/scripts/test-globals.mjs
+new file mode 100644
+index 0000000..1d63114
+--- /dev/null
++++ b/scripts/test-globals.mjs
+@@ -0,0 +1,3 @@
++// Lets the unchanged mocha-style test.js (describe/it globals) run on Node's built-in test runner.
++import { describe, it, before, after, beforeEach, afterEach } from 'node:test'
++Object.assign(globalThis, { describe, it, before, after, beforeEach, afterEach })
+diff --git a/src/cjs.ts b/src/cjs.ts
+new file mode 100644
+index 0000000..fbf425c
+--- /dev/null
++++ b/src/cjs.ts
+@@ -0,0 +1,3 @@
++import mod from './index';
++// `export =` makes require('object-path') return the function itself, exactly like 0.11.8.
++export = mod;
+diff --git a/src/index.ts b/src/index.ts
+new file mode 100644
+index 0000000..ee4f535
+--- /dev/null
++++ b/src/index.ts
+@@ -0,0 +1,345 @@
++/* eslint-disable @typescript-eslint/no-explicit-any */
++// TypeScript port of object-path 0.11.8. Behavior is intentionally identical, including quirks
++// (see .kiro/specs/object-path/design.md). Do not "improve" logic here.
++
++export type Key = string | number;
++export type Path = Key | Key[];
++
++export interface Options {
++  /** Also read, write and delete inherited properties (guarded against prototype pollution). */
++  includeInheritedProps?: boolean;
++}
++
++export interface BoundObjectPath {
++  has(path: Path): boolean;
++  ensureExists<V = any>(path: Path, value: V): any;
++  set<V = any>(path: Path, value: V, doNotReplace?: boolean): any;
++  insert<V = any>(path: Path, value: V, at?: number): void;
++  empty(path: Path): any;
++  push(path: Path, ...values: any[]): void;
++  coalesce<D = undefined>(paths: Path[], defaultValue?: D): any;
++  get<D = undefined>(path: Path, defaultValue?: D): any;
++  del(path: Path): any;
++}
++
++export interface ObjectPath {
++  (obj: any): BoundObjectPath;
++  has(obj: any, path: Path): boolean;
++  ensureExists<V = any>(obj: any, path: Path, value: V): any;
++  set<V = any>(obj: any, path: Path, value: V, doNotReplace?: boolean): any;
++  insert<V = any>(obj: any, path: Path, value: V, at?: number): void;
++  empty(obj: any, path: Path): any;
++  push(obj: any, path: Path, ...values: any[]): void;
++  coalesce<D = undefined>(obj: any, paths: Path[], defaultValue?: D): any;
++  get<D = undefined>(obj: any, path: Path, defaultValue?: D): any;
++  del(obj: any, path: Path): any;
++  create(options?: Options): ObjectPath;
++  withInheritedProps: ObjectPath;
++}
++
++const toStr = Object.prototype.toString;
++
++function hasOwnProperty(obj: any, prop: any): boolean {
++  if (obj == null) {
++    return false;
++  }
++  // to handle objects with null prototypes (too edge case?)
++  return Object.prototype.hasOwnProperty.call(obj, prop);
++}
++
++function isEmpty(value: any): boolean {
++  if (!value) {
++    return true;
++  }
++  if (isArray(value) && value.length === 0) {
++    return true;
++  } else if (typeof value !== 'string') {
++    for (const i in value) {
++      if (hasOwnProperty(value, i)) {
++        return false;
++      }
++    }
++    return true;
++  }
++  return false;
++}
++
++function toString(type: any): string {
++  return toStr.call(type);
++}
++
++function isObject(obj: any): boolean {
++  return typeof obj === 'object' && toString(obj) === '[object Object]';
++}
++
++const isArray: (obj: any) => obj is any[] = Array.isArray;
++
++function isBoolean(obj: any): boolean {
++  return typeof obj === 'boolean' || toString(obj) === '[object Boolean]';
++}
++
++function getKey(key: any): any {
++  const intKey = parseInt(key);
++  if (intKey.toString() === key) {
++    return intKey;
++  }
++  return key;
++}
++
++function factory(options?: Options): ObjectPath {
++  options = options || {};
++
++  const objectPath: any = function (obj: any) {
++    return Object.keys(objectPath).reduce(function (proxy: any, prop: string) {
++      if (prop === 'create') {
++        return proxy;
++      }
++
++      if (typeof objectPath[prop] === 'function') {
++        proxy[prop] = objectPath[prop].bind(objectPath, obj);
++      }
++
++      return proxy;
++    }, {});
++  };
++
++  let hasShallowProperty: (obj: any, prop: any) => boolean;
++  if (options.includeInheritedProps) {
++    hasShallowProperty = function () {
++      return true;
++    };
++  } else {
++    hasShallowProperty = function (obj, prop) {
++      return (typeof prop === 'number' && Array.isArray(obj)) || hasOwnProperty(obj, prop);
++    };
++  }
++
++  function getShallowProperty(obj: any, prop: any): any {
++    if (hasShallowProperty(obj, prop)) {
++      return obj[prop];
++    }
++  }
++
++  let getShallowPropertySafely: (obj: any, currentPath: any) => any;
++  if (options.includeInheritedProps) {
++    getShallowPropertySafely = function (obj, currentPath) {
++      if (typeof currentPath !== 'string' && typeof currentPath !== 'number') {
++        currentPath = String(currentPath);
++      }
++      const currentValue = getShallowProperty(obj, currentPath);
++      if (
++        currentPath === '__proto__' ||
++        currentPath === 'prototype' ||
++        (currentPath === 'constructor' && typeof currentValue === 'function')
++      ) {
++        throw new Error("For security reasons, object's magic properties cannot be set");
++      }
++      return currentValue;
++    };
++  } else {
++    getShallowPropertySafely = function (obj, currentPath) {
++      return getShallowProperty(obj, currentPath);
++    };
++  }
++
++  function set(obj: any, path: any, value: any, doNotReplace?: any): any {
++    if (typeof path === 'number') {
++      path = [path];
++    }
++    if (!path || path.length === 0) {
++      return obj;
++    }
++    if (typeof path === 'string') {
++      return set(obj, path.split('.').map(getKey), value, doNotReplace);
++    }
++    const currentPath = path[0];
++    const currentValue = getShallowPropertySafely(obj, currentPath);
++    if (path.length === 1) {
++      if (currentValue === void 0 || !doNotReplace) {
++        obj[currentPath] = value;
++      }
++      return currentValue;
++    }
++
++    if (currentValue === void 0) {
++      // check if we assume an array
++      if (typeof path[1] === 'number') {
++        obj[currentPath] = [];
++      } else {
++        obj[currentPath] = {};
++      }
++    }
++
++    return set(obj[currentPath], path.slice(1), value, doNotReplace);
++  }
++
++  objectPath.has = function (obj: any, path: any): boolean {
++    if (typeof path === 'number') {
++      path = [path];
++    } else if (typeof path === 'string') {
++      path = path.split('.');
++    }
++
++    if (!path || path.length === 0) {
++      return !!obj;
++    }
++
++    for (let i = 0; i < path.length; i++) {
++      const j = getKey(path[i]);
++
++      if (
++        (typeof j === 'number' && isArray(obj) && j < obj.length) ||
++        (options!.includeInheritedProps ? j in Object(obj) : hasOwnProperty(obj, j))
++      ) {
++        obj = obj[j];
++      } else {
++        return false;
++      }
++    }
++
++    return true;
++  };
++
++  objectPath.ensureExists = function (obj: any, path: any, value: any) {
++    return set(obj, path, value, true);
++  };
++
++  objectPath.set = function (obj: any, path: any, value: any, doNotReplace?: any) {
++    return set(obj, path, value, doNotReplace);
++  };
++
++  objectPath.insert = function (obj: any, path: any, value: any, at?: any) {
++    let arr = objectPath.get(obj, path);
++    at = ~~at;
++    if (!isArray(arr)) {
++      arr = [];
++      objectPath.set(obj, path, arr);
++    }
++    arr.splice(at, 0, value);
++  };
++
++  objectPath.empty = function (obj: any, path: any) {
++    if (isEmpty(path)) {
++      return void 0;
++    }
++    if (obj == null) {
++      return void 0;
++    }
++
++    let value: any, i: string;
++    if (!(value = objectPath.get(obj, path))) {
++      return void 0;
++    }
++
++    if (typeof value === 'string') {
++      return objectPath.set(obj, path, '');
++    } else if (isBoolean(value)) {
++      return objectPath.set(obj, path, false);
++    } else if (typeof value === 'number') {
++      return objectPath.set(obj, path, 0);
++    } else if (isArray(value)) {
++      value.length = 0;
++    } else if (isObject(value)) {
++      for (i in value) {
++        if (hasShallowProperty(value, i)) {
++          delete value[i];
++        }
++      }
++    } else {
++      return objectPath.set(obj, path, null);
++    }
++  };
++
++  objectPath.push = function (obj: any, path: any /*, values */) {
++    let arr = objectPath.get(obj, path);
++    if (!isArray(arr)) {
++      arr = [];
++      objectPath.set(obj, path, arr);
++    }
++
++    // eslint-disable-next-line prefer-rest-params
++    arr.push.apply(arr, Array.prototype.slice.call(arguments, 2));
++  };
++
++  objectPath.coalesce = function (obj: any, paths: any, defaultValue?: any) {
++    let value: any;
++
++    for (let i = 0, len = paths.length; i < len; i++) {
++      if ((value = objectPath.get(obj, paths[i])) !== void 0) {
++        return value;
++      }
++    }
++
++    return defaultValue;
++  };
++
++  objectPath.get = function (obj: any, path: any, defaultValue?: any): any {
++    if (typeof path === 'number') {
++      path = [path];
++    }
++    if (!path || path.length === 0) {
++      return obj;
++    }
++    if (obj == null) {
++      return defaultValue;
++    }
++    if (typeof path === 'string') {
++      return objectPath.get(obj, path.split('.'), defaultValue);
++    }
++
++    const currentPath = getKey(path[0]);
++    const nextObj = getShallowPropertySafely(obj, currentPath);
++    if (nextObj === void 0) {
++      return defaultValue;
++    }
++
++    if (path.length === 1) {
++      return nextObj;
++    }
++
++    return objectPath.get(obj[currentPath], path.slice(1), defaultValue);
++  };
++
++  objectPath.del = function del(obj: any, path: any): any {
++    if (typeof path === 'number') {
++      path = [path];
++    }
++
++    if (obj == null) {
++      return obj;
++    }
++
++    if (isEmpty(path)) {
++      return obj;
++    }
++    if (typeof path === 'string') {
++      return objectPath.del(obj, path.split('.'));
++    }
++
++    const currentPath = getKey(path[0]);
++    getShallowPropertySafely(obj, currentPath);
++    if (!hasShallowProperty(obj, currentPath)) {
++      return obj;
++    }
++
++    if (path.length === 1) {
++      if (isArray(obj)) {
++        obj.splice(currentPath, 1);
++      } else {
++        delete obj[currentPath];
++      }
++    } else {
++      return objectPath.del(obj[currentPath], path.slice(1));
++    }
++
++    return obj;
++  };
++
++  return objectPath as ObjectPath;
++}
++
++const mod = factory();
++mod.create = factory;
++mod.withInheritedProps = factory({ includeInheritedProps: true });
++
++export default mod;
+diff --git a/tsconfig.json b/tsconfig.json
+new file mode 100644
+index 0000000..f3f8345
+--- /dev/null
++++ b/tsconfig.json
+@@ -0,0 +1,13 @@
++{
++  "compilerOptions": {
++    "target": "ES2018",
++    "module": "ESNext",
++    "moduleResolution": "Bundler",
++    "strict": true,
++    "declaration": true,
++    "emitDeclarationOnly": true,
++    "outDir": "dist/types",
++    "skipLibCheck": true
++  },
++  "include": ["src/index.ts"]
++}
+-- 
+2.43.0
+

@@ -1,0 +1,10 @@
+KILLED   getKey treats any numeric prefix as int (364 divergences, first in get)
+KILLED   set creates object instead of array (624 divergences, first in set)
+KILLED   has allows index == length (9 divergences, first in has)
+KILLED   empty resets string to null (6 divergences, first in empty)
+KILLED   coalesce skips null (4 divergences, first in coalesce)
+KILLED   del leaves a hole instead of splicing (105 divergences, first in del)
+KILLED   inherited-mode guard forgets __proto__ (120 divergences, first in withInheritedProps.get)
+
+mutation score: 7/7
+EXIT 0

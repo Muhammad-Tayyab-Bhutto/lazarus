@@ -176,6 +176,13 @@ export const certificateSchema = z.object({
     contract: divergenceContractSchema.optional(),
     contractExample: contractExampleSchema.optional(),
   }),
+  toolchain: z
+    .object({
+      auditBefore: z.object({ total: z.number().int().min(0), critical: z.number().int().min(0), high: z.number().int().min(0) }),
+      auditAfter: z.object({ total: z.number().int().min(0), critical: z.number().int().min(0), high: z.number().int().min(0) }),
+      notes: z.array(z.string()),
+    })
+    .optional(),
   publish: z.object({ target: z.literal('npm'), status: z.literal('available-after-approval') }),
   pr: z.object({ url: z.string(), state: z.enum(['draft', 'open']) }).optional(),
   fork: z.object({ url: z.string() }).optional(),

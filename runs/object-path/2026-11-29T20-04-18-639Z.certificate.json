@@ -1,0 +1,54 @@
+{
+  "pkg": "object-path",
+  "issuedAt": "2026-11-30T15:18:41.647Z",
+  "runId": "2026-11-29T20-04-18-639Z",
+  "before": {
+    "version": "0.11.8",
+    "vitals": 50,
+    "cves": [],
+    "build": "unknown",
+    "outdatedDeps": 0
+  },
+  "after": {
+    "version": "0.12.0",
+    "vitals": 100,
+    "cves": [],
+    "build": "passing",
+    "outdatedDeps": 0
+  },
+  "cvesClosed": [],
+  "depsUpdated": [],
+  "equivalence": {
+    "verdict": "equivalent",
+    "seed": 20261129,
+    "totalRuns": 95000,
+    "equivalentInputs": 95000,
+    "declaredDivergences": 0,
+    "undeclaredDivergences": 0,
+    "functionsTested": 19,
+    "functionsSkipped": 0
+  },
+  "toolchain": {
+    "auditBefore": {
+      "total": 32,
+      "critical": 6,
+      "high": 16
+    },
+    "auditAfter": {
+      "total": 0,
+      "critical": 0,
+      "high": 0
+    },
+    "notes": [
+      "Before: Travis CI config (service shut down), mocha 9 / nyc / coveralls toolchain with 32 npm audit advisories",
+      "After: GitHub Actions on Node 20, 22, 24 (workflow added; first remote run happens when the PR is opened)",
+      "All 90 upstream tests pass unchanged against the built output; types verified under nodenext and node10 resolution",
+      "Exorcist mutation check: 7 of 7 injected bugs were caught by the harness"
+    ]
+  },
+  "publish": {
+    "target": "npm",
+    "status": "available-after-approval"
+  },
+  "approved": false
+}

@@ -1,0 +1,354 @@
+{
+  "schema": 1,
+  "id": "2026-11-29T20-04-18-639Z",
+  "pkg": "object-path",
+  "originalVersion": "0.11.8",
+  "revivedVersion": "0.12.0",
+  "startedAt": "2026-11-29T20:04:18.640Z",
+  "events": [
+    {
+      "ts": "2026-11-29T20:04:18.986Z",
+      "bot": "coroner",
+      "action": "autopsy",
+      "status": "ok",
+      "summary": "Vitals 50/100, cause of death: abandoned",
+      "artifacts": [
+        {
+          "kind": "report",
+          "path": "/home/muhammadtayyabbhutto/Documents/lazarus/runs/object-path/2026-11-29T20-04-18-639Z.json"
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-29T20:23:24.396Z",
+      "bot": "medium",
+      "action": "seance",
+      "status": "ok",
+      "summary": "Read index.js (320 LOC), test.js (90 tests) and README; wrote 7 requirements groups, quirks list and verification plan. No divergence contract: 0.11.8 has no open advisory.",
+      "via": "ide-chat",
+      "artifacts": [
+        {
+          "kind": "spec",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z/specs/requirements.md"
+        },
+        {
+          "kind": "spec",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z/specs/design.md"
+        },
+        {
+          "kind": "spec",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z/specs/tasks.md"
+        },
+        {
+          "kind": "spec",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z/specs/object-path.md"
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-30T13:25:26.024Z",
+      "bot": "surgeon",
+      "action": "baseline",
+      "status": "ok",
+      "summary": "Upstream 0.11.8 untouched: npm test 90 passing on Node 24; npm audit 32 advisories (6 critical, 16 high) in devDependencies; CI is Travis (service shut down)",
+      "via": "ide-chat"
+    },
+    {
+      "ts": "2026-11-30T13:25:34.998Z",
+      "bot": "surgeon",
+      "action": "port-to-typescript",
+      "status": "ok",
+      "summary": "src/index.ts: line-by-line port of the 320-line UMD factory; esbuild builds cjs, esm, umd (cjs/AMD/global) plus .d.cts/.d.mts; index.js kept as shim; exports map added",
+      "via": "ide-chat",
+      "artifacts": [
+        {
+          "kind": "diff",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z/surgery.patch"
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-30T13:25:45.846Z",
+      "bot": "surgeon",
+      "action": "tooling",
+      "status": "ok",
+      "summary": "Removed mocha, nyc, coveralls, Travis; tests run on node:test through a globals shim; GitHub Actions CI on Node 20/22/24",
+      "via": "ide-chat"
+    },
+    {
+      "ts": "2026-11-30T13:25:57.741Z",
+      "bot": "surgeon",
+      "action": "verify",
+      "status": "ok",
+      "summary": "Unchanged test.js: 90 passing against dist build. Smoke: require, import, UMD (global, AMD, CJS), types under nodenext and node10. npm audit: 0 vulnerabilities (was 32)",
+      "via": "ide-chat"
+    },
+    {
+      "ts": "2026-11-30T14:51:04.409Z",
+      "bot": "exorcist",
+      "action": "exorcise",
+      "status": "started",
+      "summary": "Differential test, seed 20261129, 5000 runs per function"
+    },
+    {
+      "ts": "2026-11-30T14:58:30.872Z",
+      "bot": "exorcist",
+      "action": "exorcise",
+      "status": "ok",
+      "summary": "equivalent: 95000 inputs, 95000 equivalent, 0 declared, 0 undeclared",
+      "artifacts": [
+        {
+          "kind": "test",
+          "path": "/home/muhammadtayyabbhutto/Documents/lazarus/runs/object-path/2026-11-29T20-04-18-639Z.json"
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-30T15:18:41.700Z",
+      "bot": "exorcist",
+      "action": "certificate",
+      "status": "ok",
+      "summary": "Certificate issued: 95000 equivalent, 0 declared, 0 undeclared",
+      "via": "tool",
+      "artifacts": [
+        {
+          "kind": "report",
+          "path": "/home/muhammadtayyabbhutto/Documents/lazarus/runs/object-path/2026-11-29T20-04-18-639Z.certificate.json"
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-30T16:02:58.474Z",
+      "bot": "undertaker",
+      "action": "await-approval",
+      "status": "awaiting-approval",
+      "summary": "Certificate issued. Waiting for a human: pnpm lazarus approve --run runs/object-path/2026-11-29T20-04-18-639Z.json --by <name> --confirm object-path. Nothing has been forked, pushed or published.",
+      "via": "tool"
+    }
+  ],
+  "autopsy": {
+    "pkg": "object-path",
+    "repo": {
+      "owner": "mariocasciaro",
+      "name": "object-path"
+    },
+    "generatedAt": "2026-11-29T20:04:18.499Z",
+    "lastCommit": {
+      "ok": true,
+      "value": "2021-09-16T11:00:33Z"
+    },
+    "lastPublish": {
+      "ok": true,
+      "value": "2021-09-16T11:00:37.576Z"
+    },
+    "latestVersion": {
+      "ok": true,
+      "value": "0.11.8"
+    },
+    "deprecated": {
+      "ok": true,
+      "value": false
+    },
+    "archived": {
+      "ok": true,
+      "value": false
+    },
+    "ciStatus": {
+      "ok": true,
+      "value": "none"
+    },
+    "weeklyDownloads": {
+      "ok": true,
+      "value": 3030287
+    },
+    "dependencies": {
+      "ok": true,
+      "value": []
+    },
+    "cves": {
+      "ok": true,
+      "value": []
+    },
+    "vitals": {
+      "score": 50,
+      "breakdown": {
+        "publish": 35,
+        "commit": 15,
+        "deprecated": 0,
+        "archived": 0,
+        "cves": 0,
+        "deps": 0,
+        "ci": 0
+      }
+    },
+    "causeOfDeath": "abandoned",
+    "evidence": [
+      "Last published 62 months ago",
+      "Last commit 62 months ago"
+    ]
+  },
+  "exorcism": {
+    "seed": 20261129,
+    "verdict": "equivalent",
+    "totalRuns": 95000,
+    "counts": {
+      "equivalentInputs": 95000,
+      "declaredDivergences": 0,
+      "undeclaredDivergences": 0
+    },
+    "functions": [
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "default",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "get",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "has",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "set",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "ensureExists",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "insert",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "push",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "empty",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "del",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "coalesce",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "withInheritedProps.get",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "withInheritedProps.has",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "withInheritedProps.set",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "withInheritedProps.ensureExists",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "withInheritedProps.insert",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "withInheritedProps.push",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "withInheritedProps.empty",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "withInheritedProps.del",
+        "status": "pass",
+        "numRuns": 5000
+      },
+      {
+        "equivalentInputs": 5000,
+        "declaredDivergences": 0,
+        "undeclaredDivergences": 0,
+        "name": "withInheritedProps.coalesce",
+        "status": "pass",
+        "numRuns": 5000
+      }
+    ]
+  }
+}
