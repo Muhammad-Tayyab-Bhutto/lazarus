@@ -5,8 +5,9 @@
 //   lazarus set-version --run PATH --version V
 //   lazarus exorcise --run PATH --config FILE [--runs N]
 //   lazarus certify --run PATH --input FILE.json     (writes <run>.certificate.json; refuses unless equivalent)
+//   lazarus link --run PATH [--fork URL] [--pr URL] [--pr-state draft|open]   (records fork/PR links for the certificate)
+//   lazarus ci --run PATH --repo OWNER/NAME --branch B   (after approval: enable Actions on the fork, wait for CI, record the result)
 //   lazarus approve --run PATH --by NAME --confirm PKG     (human only; agents must not call this)
-import { existsSync } from 'node:fs';
 import { dirname, resolve as resolvePath } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -14,6 +15,10 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { autopsy } from './autopsy/autopsy';
 import { computeVitals } from './autopsy/vitals';
 import { buildCertificate, type CertifyInput } from './certificate/certificate';
+import { buildFromConclusion, dispatchCi, enableForkActions, requireApproval, waitForCi, assertBranch, assertRepo } from './undertaker';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { existsSync } from 'node:fs';
 import { LazarusError } from './errors';
 import { exorcise, type ExorciseOptions } from './exorcist';
 import { appendEvent, createRunLog, newRunId, readRunLog, recordApproval, runLogPath, setExorcism, setRevivedVersion } from './runlog';
@@ -30,7 +35,7 @@ const [cmd, ...rest] = process.argv.slice(2);
 const { values, positionals } = parseArgs({
   args: rest, allowPositionals: true,
   options: { root: { type: 'string' }, run: { type: 'string' }, bot: { type: 'string' }, action: { type: 'string' }, status: { type: 'string' }, summary: { type: 'string' },
-    artifact: { type: 'string', multiple: true }, via: { type: 'string' }, version: { type: 'string' }, config: { type: 'string' }, input: { type: 'string' }, runs: { type: 'string' }, by: { type: 'string' }, confirm: { type: 'string' } },
+    artifact: { type: 'string', multiple: true }, via: { type: 'string' }, version: { type: 'string' }, config: { type: 'string' }, input: { type: 'string' }, repo: { type: 'string' }, branch: { type: 'string' }, fork: { type: 'string' }, pr: { type: 'string' }, 'pr-state': { type: 'string' }, runs: { type: 'string' }, by: { type: 'string' }, confirm: { type: 'string' } },
 });
 const need = (k: keyof typeof values) => { const v = values[k]; if (!v || Array.isArray(v)) throw new LazarusError('BAD_INPUT', `Missing --${k}`); return v as string; };
 const out_ = (o: unknown) => console.log(JSON.stringify(o, null, 2));
@@ -80,7 +85,16 @@ async function main() {
     case 'certify': {
       const runPath = resolve(need('run'));
       const log = await readRunLog(runPath);
-      const input = JSON.parse(await readFile(resolve(need('input')), 'utf8')) as Omit<CertifyInput, 'afterVitals'> & { afterVitals?: number };
+      const inputPath = resolve(need('input'));
+      const input = JSON.parse(await readFile(inputPath, 'utf8')) as Omit<CertifyInput, 'afterVitals'> & { afterVitals?: number };
+      // Real evidence recorded later by `lazarus ci` / `lazarus link` overrides the local-only claims.
+      const dir = dirname(inputPath);
+      const readOpt = async (f: string) => (existsSync(resolvePath(dir, f)) ? JSON.parse(await readFile(resolvePath(dir, f), 'utf8')) : undefined);
+      const ciResult = await readOpt('ci-result.json');
+      const links = await readOpt('links.json');
+      if (ciResult) { input.ci = ciResult; input.build = { ...input.build, after: buildFromConclusion(ciResult.conclusion) }; }
+      if (links?.fork) input.fork = { url: links.fork };
+      if (links?.pr) input.pr = { url: links.pr, state: links.prState ?? 'draft' };
       const now = new Date();
       // Projection: the registry cannot change until the maintainer publishes, so assume fresh publish and commit dates.
       const afterVitals = input.afterVitals ?? computeVitals({
@@ -93,6 +107,37 @@ async function main() {
       await writeFile(outPath, JSON.stringify(cert, null, 2) + '\n');
       await appendEvent(runPath, { bot: 'exorcist', action: 'certificate', status: 'ok', via: 'tool', summary: `Certificate issued: ${cert.equivalence.equivalentInputs} equivalent, ${cert.equivalence.declaredDivergences} declared, ${cert.equivalence.undeclaredDivergences} undeclared`, artifacts: [{ kind: 'report', path: outPath }] });
       out_(cert);
+      break;
+    }
+    case 'link': {
+      const runPath = resolve(need('run'));
+      const log = await readRunLog(runPath);
+      requireApproval(log);
+      const file = resolvePath(runPath.replace(/\.json$/, ''), 'links.json');
+      const prev = existsSync(file) ? JSON.parse(await readFile(file, 'utf8')) : {};
+      const next = { ...prev, ...(values.fork ? { fork: values.fork } : {}), ...(values.pr ? { pr: values.pr, prState: values['pr-state'] ?? 'draft' } : {}) };
+      await writeFile(file, JSON.stringify(next, null, 2) + '\n');
+      await appendEvent(runPath, { bot: 'undertaker', action: 'link', status: 'ok', via: 'tool', summary: `Recorded ${[values.fork && 'fork', values.pr && 'draft PR'].filter(Boolean).join(' and ')}`, artifacts: [...(values.fork ? [{ kind: 'pr' as const, url: values.fork }] : []), ...(values.pr ? [{ kind: 'pr' as const, url: values.pr }] : [])] });
+      out(next);
+      break;
+    }
+    case 'ci': {
+      const runPath = resolve(need('run'));
+      const log = await readRunLog(runPath);
+      requireApproval(log); // enforced here too: this command calls gh on the Undertaker's behalf
+      const repo = assertRepo(need('repo')); const branch = assertBranch(need('branch'));
+      const gh = promisify(execFile);
+      const sha = (await gh('gh', ['api', `repos/${repo}/branches/${branch}`, '--jq', '.commit.sha'])).stdout.trim();
+      await appendEvent(runPath, { bot: 'undertaker', action: 'ci', status: 'started', via: 'tool', summary: `Enabling GitHub Actions on ${repo} and waiting for CI on ${sha.slice(0, 7)}` });
+      await enableForkActions(repo);
+      await dispatchCi(repo, branch);
+      const result = await waitForCi(repo, branch, sha);
+      const file = resolvePath(runPath.replace(/\.json$/, ''), 'ci-result.json');
+      await writeFile(file, JSON.stringify({ provider: 'github-actions', ...result }, null, 2) + '\n');
+      const green = result.conclusion === 'success';
+      await appendEvent(runPath, { bot: 'undertaker', action: 'ci', status: green ? 'ok' : 'failed', via: 'tool', summary: `GitHub Actions on the fork: ${result.conclusion} (${result.jobs.map((j) => `${j.name}: ${j.conclusion}`).join(', ')})`, artifacts: [{ kind: 'test', url: result.url }] });
+      out({ conclusion: result.conclusion, url: result.url, next: green ? 'run: pnpm lazarus certify --run <log> --input <dir>/certify-input.json' : 'CI is not green: the certificate is NOT updated' });
+      if (!green) process.exitCode = 3;
       break;
     }
     case 'approve': {

@@ -1,39 +1,36 @@
-From d8562ca71754ec1bfd41ab2c891505b1da755ea7 Mon Sep 17 00:00:00 2001
-From: LAZARUS Surgeon <lazarus@users.noreply.github.com>
-Date: Mon, 30 Nov 2026 18:22:48 +0500
+From 8d18848b64961cf91c8eafb1110010f6d9d0388a Mon Sep 17 00:00:00 2001
+From: Muhammad-Tayyab-Bhutto <developer.muhammadtayyab@gmail.com>
+Date: Mon, 30 Nov 2026 21:53:48 +0500
 Subject: [PATCH] Resurrect: TypeScript port, dual CJS/ESM + UMD build, bundled
  types, modern CI
 
-Behavior is unchanged from 0.11.8 (all 90 upstream tests pass unmodified).
-- src/index.ts: line-by-line TypeScript port
-- esbuild build: dist/index.cjs, dist/index.mjs, dist/object-path.umd.js, .d.cts/.d.mts
-- index.js kept as a shim for require('object-path/index.js')
-- Tests run on node:test via a globals shim; mocha, nyc, coveralls removed
-- GitHub Actions CI on Node 20/22/24 replaces Travis
-- npm audit: 32 advisories (6 critical) -> 0
-- version 0.12.0 (proposed)
+Behavior is unchanged from 0.11.8: all 90 upstream tests pass unmodified.
+
+- src/index.ts: line-by-line TypeScript port of index.js
+- esbuild build: dist/index.cjs, dist/index.mjs, dist/object-path.umd.js
+  (CommonJS, AMD and browser global like before) plus .d.cts/.d.mts types
+- index.js kept as a shim so require('object-path/index.js') still works
+- tests run on node:test through a small globals shim; mocha, nyc and
+  coveralls are removed (npm audit: 32 advisories -> 0)
+- GitHub Actions on Node 20/22/24 replaces the Travis config
+- version 0.12.0 proposed; the maintainer decides
+
+Produced with LAZARUS (Kiroween 2026). Evidence: 95,000 generated inputs,
+0 divergences from 0.11.8. Certificate and specs are linked in the PR.
 ---
- .github/workflows/ci.yml                |  21 ++
- .gitignore                              |   1 +
- .kiro/specs/object-path/design.md       |  35 +++
- .kiro/specs/object-path/requirements.md |  49 ++++
- .kiro/specs/object-path/tasks.md        |  11 +
- .kiro/steering/object-path.md           |   4 +
- .travis.yml                             |   7 -
- README.md                               |   6 +-
- index.js                                | 324 +---------------------
- package.json                            |  45 +++-
- scripts/build.mjs                       |  40 +++
- scripts/test-globals.mjs                |   3 +
- src/cjs.ts                              |   3 +
- src/index.ts                            | 345 ++++++++++++++++++++++++
- tsconfig.json                           |  13 +
- 15 files changed, 567 insertions(+), 340 deletions(-)
+ .github/workflows/ci.yml |  21 +++
+ .gitignore               |   1 +
+ .travis.yml              |   7 -
+ README.md                |   6 +-
+ index.js                 | 324 +-----------------------------------
+ package.json             |  45 +++--
+ scripts/build.mjs        |  40 +++++
+ scripts/test-globals.mjs |   3 +
+ src/cjs.ts               |   3 +
+ src/index.ts             | 345 +++++++++++++++++++++++++++++++++++++++
+ tsconfig.json            |  13 ++
+ 11 files changed, 468 insertions(+), 340 deletions(-)
  create mode 100644 .github/workflows/ci.yml
- create mode 100644 .kiro/specs/object-path/design.md
- create mode 100644 .kiro/specs/object-path/requirements.md
- create mode 100644 .kiro/specs/object-path/tasks.md
- create mode 100644 .kiro/steering/object-path.md
  delete mode 100755 .travis.yml
  create mode 100644 scripts/build.mjs
  create mode 100644 scripts/test-globals.mjs
@@ -77,129 +74,6 @@ index 6c08781..2b5f721 100755
  .DS_Store
  .nyc_output
 +dist
-diff --git a/.kiro/specs/object-path/design.md b/.kiro/specs/object-path/design.md
-new file mode 100644
-index 0000000..92f836d
---- /dev/null
-+++ b/.kiro/specs/object-path/design.md
-@@ -0,0 +1,35 @@
-+# Design: object-path revival
-+
-+## Current structure (0.11.8)
-+- Single UMD file `index.js` (320 lines): helpers (`isEmpty`, `isObject`, `isArray`, `getKey`), `factory(options)` returning `objectPath`, and `mod = factory()` with `mod.create` and `mod.withInheritedProps`.
-+- `hasShallowProperty` / `getShallowPropertySafely` are chosen once per instance from `options.includeInheritedProps`.
-+
-+## Target structure
-+```
-+src/index.ts          # faithful TypeScript port of factory(); default export is the instance
-+src/cjs.ts            # `export = mod` entry so require() returns the function itself
-+dist/index.cjs        # esbuild, format=cjs
-+dist/index.mjs        # esbuild, format=esm
-+dist/object-path.umd.js  # esbuild iife, global `objectPath` (browser/AMD users)
-+dist/index.d.ts, index.d.cts
-+index.js              # shim: module.exports = require('./dist/index.cjs')
-+```
-+
-+## Quirks that MUST be preserved (the Exorcist checks all of these)
-+1. `getKey` uses `parseInt(key).toString() === key`: `"01"` and `"1e3"` stay strings, `"-0"` stays a string, `"9007199254740993"` stays a string (precision loss).
-+2. `set` returns the *previous* value, not the object.
-+3. Numeric paths are wrapped before the emptiness check, so `get(obj, 0)` reads key `0` and `get(obj, NaN)` reads key `NaN`; neither is "empty".
-+4. `insert` and `push` mutate and return `undefined`.
-+5. `has` on arrays uses `j < obj.length` only for number keys; string keys on arrays use `hasOwnProperty`.
-+6. `empty` returns the *old* value only through `set` (primitives); arrays and objects return `undefined`.
-+7. Error message text of the magic-property guard.
-+8. Proxy created by `objectPath(obj)` binds `Object.keys(objectPath)` at call time and skips `create`.
-+
-+## Changes allowed
-+Tooling, packaging, types and tests only. No behavior change. No new public functions. No removal of the UMD global.
-+
-+## Divergence contract
-+None. Rationale: 0.11.8 already contains the fixes for CVE-2020-15256 and CVE-2021-23434; osv.dev reports no open advisory for 0.11.8.
-+
-+## Verification plan (Exorcist)
-+Functions: `get, set, has, del, push, insert, empty, ensureExists, coalesce` on `default`, plus the same calls through `withInheritedProps` and `create({includeInheritedProps:true})`. Generators draw keys from a small shared alphabet (`a b c 0 1 01 __proto__ constructor prototype`) so lookups hit, mix path forms (string, array, number), and include `undefined`, `null`, NaN, sparse arrays and falsy values. Outcomes compare return value, thrown error name and message, and the mutated arguments.
-diff --git a/.kiro/specs/object-path/requirements.md b/.kiro/specs/object-path/requirements.md
-new file mode 100644
-index 0000000..6f43ba6
---- /dev/null
-+++ b/.kiro/specs/object-path/requirements.md
-@@ -0,0 +1,49 @@
-+# Requirements: object-path 0.11.8 (revived)
-+
-+Source of truth: `index.js`, `test.js` (90 tests), README. Every requirement below is observable through the public API and will be checked by differential testing against the published 0.11.8.
-+
-+Glossary: **path** = dotted string, number, or array of string/number keys. **default mode** = `objectPath` and `create()`. **inherited mode** = `withInheritedProps` and `create({includeInheritedProps:true})`.
-+
-+## R1. Module surface
-+1. THE package SHALL export a function-object `objectPath(obj)` with methods `has, ensureExists, set, insert, empty, push, coalesce, get, del`, plus `create(options)` and `withInheritedProps`.
-+2. WHEN called as `objectPath(obj)`, THE package SHALL return a proxy with every method bound to `obj`, excluding `create`.
-+3. THE package SHALL load as CommonJS (`require`), ES module (`import`), AMD, and as the browser global `objectPath`.
-+
-+## R2. Path handling
-+1. WHEN `path` is a number, THE package SHALL treat it as `[path]`.
-+2. WHEN `path` is a string, THE package SHALL split it on `.` (a string without dots is one key).
-+3. WHEN a key is a string equal to `String(parseInt(key))` (e.g. `"0"`, `"12"`, not `"01"`), THE package SHALL treat it as the integer key.
-+4. THE package SHALL accept unicode keys and keys containing dots when given as array elements.
-+
-+## R3. get(obj, path, default)
-+1. IF `path` is empty (`""`, `[]`, `undefined`, `null`, `0` is NOT empty), THEN `get` SHALL return `obj`.
-+2. IF `obj` is `null` or `undefined`, THEN `get` SHALL return `default`.
-+3. IF any segment is missing, THEN `get` SHALL return `default` (`undefined` if omitted).
-+4. IN default mode `get` SHALL read own properties only (array indices count as own for number keys).
-+5. IN inherited mode `get` SHALL read inherited properties and SHALL throw `Error("For security reasons, object's magic properties cannot be set")` for `__proto__`, `prototype`, and `constructor` when the value is a function.
-+
-+## R4. set(obj, path, value, doNotReplace)
-+1. `set` SHALL return the previous value at the final key (`undefined` if there was none), and SHALL return `obj` when `path` is empty.
-+2. WHEN an intermediate segment is `undefined`, `set` SHALL create `[]` if the next key is a number, otherwise `{}`.
-+3. WHEN `doNotReplace` is truthy and a value exists at the final key, `set` SHALL leave it unchanged.
-+4. IN default mode `set` SHALL NOT write through inherited properties (including `__proto__`); the object's own property is created instead.
-+5. IN inherited mode `set` SHALL throw the magic-property error from R3.5.
-+
-+## R5. Other mutators
-+1. `ensureExists(obj, path, value)` SHALL equal `set(obj, path, value, true)`.
-+2. `push(obj, path, ...values)` and `insert(obj, path, value, at)` SHALL create an array at `path` when the current value is not an array; `insert` SHALL coerce `at` with `~~at`.
-+3. `empty(obj, path)` SHALL: return `undefined` for empty path, `null` obj or falsy current value; reset strings to `""`, booleans to `false`, numbers to `0`; truncate arrays in place; delete own properties of plain objects (inherited mode: all `hasShallowProperty`); set any other type to `null`.
-+4. `del(obj, path)` SHALL return `obj`; remove array items with `splice`; `delete` object keys; do nothing for missing or inherited keys in default mode.
-+5. `coalesce(obj, paths, default)` SHALL return the first value that is not `undefined`, including falsy values.
-+
-+## R6. has(obj, path)
-+1. `has` SHALL return `!!obj` for an empty path.
-+2. IN default mode `has` SHALL be true only for own properties (arrays: number keys below `length`); IN inherited mode it SHALL use the `in` operator.
-+3. `has` SHALL distinguish a missing key from a key whose value is `undefined`.
-+
-+## R7. Revival goals (non-functional)
-+1. THE build SHALL pass on Node 20, 22 and 24 in GitHub Actions.
-+2. `npm audit` of the dev dependency tree SHALL report zero advisories after revival (baseline: 32, 6 critical).
-+3. THE package SHALL ship first-party TypeScript types, an `exports` map, and keep `require('object-path/index.js')` working.
-+4. THE existing 90 upstream tests SHALL pass unchanged against the built CommonJS output.
-+5. THE revived package SHALL be behaviorally equivalent to 0.11.8 for every exported function, in both modes, as proven by the Exorcist (zero undeclared divergences). No divergence contract is declared: object-path 0.11.8 has no open advisory.
-diff --git a/.kiro/specs/object-path/tasks.md b/.kiro/specs/object-path/tasks.md
-new file mode 100644
-index 0000000..4d834fc
---- /dev/null
-+++ b/.kiro/specs/object-path/tasks.md
-@@ -0,0 +1,11 @@
-+# Tasks: object-path revival (for the Surgeon)
-+
-+- [ ] 1. Baseline: run upstream `npm test` on the untouched clone and record the result (90 passing) and `npm audit` counts.
-+- [ ] 2. Port `index.js` to `src/index.ts` line by line, typed loosely (`any` for user objects). Do not "improve" logic.
-+- [ ] 3. Add `src/cjs.ts` and a build script using esbuild producing `dist/index.cjs`, `dist/index.mjs`, `dist/object-path.umd.js`; generate `.d.ts` / `.d.cts`.
-+- [ ] 4. Replace `index.js` with a shim to `dist/index.cjs`; add the `exports` map; keep `main`.
-+- [ ] 5. Point `test.js` at the built CJS output (one-line change) and keep all 90 tests unchanged.
-+- [ ] 6. Tooling: mocha to current, nyc to c8, remove coveralls and `.travis.yml`, add `.github/workflows/ci.yml` (Node 20/22/24), refresh README badges.
-+- [ ] 7. `npm audit` must be clean; record before/after.
-+- [ ] 8. Bump version to 0.12.0 (proposed; maintainer decides) and call `pnpm lazarus set-version`.
-+- [ ] 9. Hand the working copy to the Exorcist.
-diff --git a/.kiro/steering/object-path.md b/.kiro/steering/object-path.md
-new file mode 100644
-index 0000000..7407993
---- /dev/null
-+++ b/.kiro/steering/object-path.md
-@@ -0,0 +1,4 @@
-+# object-path steering
-+- Behavior is frozen at 0.11.8. If a test or the Exorcist disagrees with the TypeScript port, the port is wrong.
-+- Keep the source readable by the original author: same function names, same order, minimal typing noise.
-+- No runtime dependencies. Dev tooling only.
 diff --git a/.travis.yml b/.travis.yml
 deleted file mode 100755
 index ab914a6..0000000

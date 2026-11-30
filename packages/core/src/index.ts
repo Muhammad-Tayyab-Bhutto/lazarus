@@ -8,3 +8,4 @@ export * from './http';
 export * from './autopsy/clients';
 export * from './runlog';
 export * from './certificate/certificate';
+export * from './undertaker';

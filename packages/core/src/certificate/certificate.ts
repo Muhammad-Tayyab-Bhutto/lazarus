@@ -12,6 +12,7 @@ export interface CertifyInput {
   outdatedDepsAfter?: number;
   build: { before: 'passing' | 'failing' | 'unknown'; after: 'passing' | 'failing' | 'unknown' };
   toolchain?: ResurrectionCertificate['toolchain'];
+  ci?: ResurrectionCertificate['ci'];
   pr?: ResurrectionCertificate['pr'];
   fork?: ResurrectionCertificate['fork'];
 }
@@ -51,6 +52,7 @@ export function buildCertificate(log: RunLog, input: CertifyInput): Resurrection
       ...(ex.contractExample ? { contractExample: ex.contractExample } : {}),
     },
     ...(input.toolchain ? { toolchain: input.toolchain } : {}),
+    ...(input.ci ? { ci: input.ci } : {}),
     publish: { target: 'npm', status: 'available-after-approval' },
     ...(input.pr ? { pr: input.pr } : {}),
     ...(input.fork ? { fork: input.fork } : {}),

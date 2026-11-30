@@ -176,6 +176,16 @@ export const certificateSchema = z.object({
     contract: divergenceContractSchema.optional(),
     contractExample: contractExampleSchema.optional(),
   }),
+  /** Real CI evidence from the fork (replaces the local-only build claim once present). */
+  ci: z
+    .object({
+      provider: z.literal('github-actions'),
+      conclusion: z.enum(['success', 'failure', 'cancelled', 'timed_out', 'other']),
+      url: z.string().url(),
+      sha: z.string(),
+      jobs: z.array(z.object({ name: z.string(), conclusion: z.string() })),
+    })
+    .optional(),
   toolchain: z
     .object({
       auditBefore: z.object({ total: z.number().int().min(0), critical: z.number().int().min(0), high: z.number().int().min(0) }),

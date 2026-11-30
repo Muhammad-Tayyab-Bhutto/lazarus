@@ -80,11 +80,12 @@ export default async function CertificatePage({ params }: { params: Promise<{ pk
               <tr className="border-t border-line"><th scope="row" className="p-3 font-normal">Package CVEs</th><td className="p-3">{c.before.cves.length ? c.before.cves.join(', ') : 'none'}</td><td className="p-3">{c.after.cves.length ? c.after.cves.join(', ') : 'none'}</td></tr>
               <tr className="border-t border-line"><th scope="row" className="p-3 font-normal">CVEs closed</th><td className="p-3" colSpan={2}>{c.cvesClosed.length ? c.cvesClosed.join(', ') : 'none (this package had no open advisory)'}</td></tr>
               {c.toolchain && <tr className="border-t border-line"><th scope="row" className="p-3 font-normal">Toolchain advisories</th><td className="p-3 text-blood">{c.toolchain.auditBefore.total} ({c.toolchain.auditBefore.critical} critical)</td><td className="p-3 text-monitor">{c.toolchain.auditAfter.total}</td></tr>}
-              <tr className="border-t border-line"><th scope="row" className="p-3 font-normal">Build</th><td className="p-3">{c.before.build}</td><td className="p-3">{c.after.build} <span className="text-muted">(local)</span></td></tr>
+              <tr className="border-t border-line"><th scope="row" className="p-3 font-normal">Build</th><td className="p-3">{c.before.build}</td><td className="p-3">{c.after.build} {c.ci ? <a className="text-monitor underline underline-offset-4" href={c.ci.url}>GitHub Actions: {c.ci.conclusion}</a> : <span className="text-muted">(local only, CI has not run yet)</span>}</td></tr>
               <tr className="border-t border-line"><th scope="row" className="p-3 font-normal">Outdated dependencies</th><td className="p-3">{c.before.outdatedDeps}</td><td className="p-3">{c.after.outdatedDeps}</td></tr>
             </tbody>
           </table>
         </div>
+        {c.ci && <p className="font-mono text-sm text-muted">CI jobs on the fork (commit {c.ci.sha.slice(0, 7)}): {c.ci.jobs.map((j) => `${j.name}: ${j.conclusion}`).join(' · ')}</p>}
         {c.toolchain && <ul className="list-disc space-y-1 pl-6 marker:text-monitor">{c.toolchain.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
       </section>
 
