@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { computeVitals, type VitalsInput } from './vitals';
+import { computeVitals, hasUnpatchedSevereCve, pulseFor, type VitalsInput } from './vitals';
 
 const NOW = new Date('2026-11-29T00:00:00Z');
 const ok = <T>(value: T) => ({ ok: true as const, value });
@@ -89,5 +89,42 @@ describe('computeVitals', () => {
       const after = computeVitals({ ...i, cves: ok([...existing, extra]) }, NOW).vitals.score;
       return after <= before;
     }));
+  });
+});
+
+describe('pulse rule: an unpatched HIGH or CRITICAL CVE means no pulse, whatever the score', () => {
+  const severe = fc.constantFrom('HIGH', 'CRITICAL');
+  const mild = fc.constantFrom('LOW', 'MODERATE', 'UNKNOWN');
+  const mk = (severity: string) => ({ id: 'x', severity: severity as 'LOW', summary: '' });
+
+  it('never pulses when any HIGH or CRITICAL CVE is present, for every score 0..100', () => {
+    fc.assert(fc.property(fc.integer({ min: 0, max: 100 }), fc.array(fc.constantFrom('LOW', 'MODERATE', 'UNKNOWN', 'HIGH', 'CRITICAL')), severe, (score, others, bad) => {
+      const cves = [...others, bad].map(mk);
+      return pulseFor({ vitals: { score }, cves: ok(cves) }) === 'flatline';
+    }));
+  });
+
+  it('never reports "alive" when a HIGH or CRITICAL CVE is present, even for a freshly published package', () => {
+    fc.assert(fc.property(inputArb, severe, (i, bad) => {
+      const cves = [...(i.cves.ok ? i.cves.value : []), mk(bad)];
+      const fresh = { ...i, lastPublish: ok(NOW.toISOString()), lastCommit: ok(NOW.toISOString()), deprecated: ok(false), archived: ok(false), cves: ok(cves) };
+      return computeVitals(fresh, NOW).causeOfDeath !== 'alive';
+    }));
+  });
+
+  it('pulses exactly when score >= 50 and there is no severe CVE', () => {
+    fc.assert(fc.property(fc.integer({ min: 0, max: 100 }), fc.array(mild, { maxLength: 5 }), (score, sev) => {
+      const r = pulseFor({ vitals: { score }, cves: ok(sev.map(mk)) });
+      return r === (score >= 50 ? 'pulse' : 'flatline');
+    }));
+  });
+
+  it('unknown CVE data does not trigger the rule', () => {
+    expect(pulseFor({ vitals: { score: 80 }, cves: { ok: false, reason: 'osv down' } })).toBe('pulse');
+    expect(hasUnpatchedSevereCve(undefined)).toBe(false);
+  });
+
+  it('lodash.set today: score 54 with CVE-2020-8203 (HIGH) is a flatline', () => {
+    expect(pulseFor({ vitals: { score: 54 }, cves: ok([{ severity: 'HIGH' }]) })).toBe('flatline');
   });
 });

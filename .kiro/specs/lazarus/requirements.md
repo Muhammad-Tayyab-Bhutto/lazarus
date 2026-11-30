@@ -21,7 +21,7 @@ Glossary: **Target** = the dead npm package/GitHub repo. **Original** = the pinn
 
 ## R3. Slab view
 1. THE Slab page SHALL show the heartbeat line, score, cause of death, CVE list (id, severity, fixed-in), dependency table, and downloads.
-2. WHEN score < 50, THE heartbeat SHALL render as a flatline (decided in Task 7: real dead packages score 20 to 45); WHEN a pulse state is set (post-exorcism), THE heartbeat SHALL animate a pulse.
+2. THE heartbeat SHALL render as a flatline WHEN score < 50 (decided in Task 7: real dead packages score 20 to 45) OR WHEN osv.dev reports any HIGH or CRITICAL advisory for the latest version (unpatched by definition), whatever the score; otherwise it SHALL animate a pulse. A package with such an advisory SHALL NOT be reported as `alive`.
 3. WHERE `prefers-reduced-motion` is set, THE heartbeat SHALL be static.
 4. IF a field is `unavailable`, THE Slab SHALL display "unknown" with the reason instead of failing.
 

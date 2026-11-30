@@ -73,9 +73,27 @@ export function computeVitals(
     ['stale-deps', b.deps!],
   ];
   let causeOfDeath: CauseOfDeath = 'alive';
+  // An unpatched HIGH/CRITICAL advisory means the package is not alive, whatever the score says.
+  if (hasUnpatchedSevereCve(cves)) causeOfDeath = 'vulnerable';
   if (score < 70) {
     let best = 0;
     for (const [c, w] of groups) if (w > best) { best = w; causeOfDeath = c; }
   }
   return { vitals: { score, breakdown }, causeOfDeath, evidence };
+}
+
+/**
+ * osv.dev is queried for the latest published version, so every advisory it returns still affects that version:
+ * it is unpatched by definition. Unknown CVE data (source unavailable) does not trigger the rule.
+ */
+export function hasUnpatchedSevereCve(cves: { severity: string }[] | undefined): boolean {
+  return !!cves?.some((c) => c.severity === 'HIGH' || c.severity === 'CRITICAL');
+}
+
+export const PULSE_MIN_SCORE = 50;
+
+/** The heartbeat state for the slab: a pulse needs a score of 50+ AND no unpatched HIGH/CRITICAL CVE. */
+export function pulseFor(report: { vitals: { score: number }; cves: Field<{ severity: string }[]> }): 'pulse' | 'flatline' {
+  const cves = report.cves.ok ? report.cves.value : undefined;
+  return report.vitals.score >= PULSE_MIN_SCORE && !hasUnpatchedSevereCve(cves) ? 'pulse' : 'flatline';
 }

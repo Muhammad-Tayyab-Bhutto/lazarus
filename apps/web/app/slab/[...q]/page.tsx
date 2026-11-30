@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { autopsy, LazarusError, type AutopsyReport, type Field } from '@lazarus/core';
+import { autopsy, LazarusError, pulseFor, type AutopsyReport, type Field } from '@lazarus/core';
 import { Heartbeat } from '../../components/Heartbeat';
 
 export const dynamic = 'force-dynamic';
@@ -64,8 +64,8 @@ export default async function SlabPage({ params }: { params: Promise<{ q: string
     return <ErrorPanel code="UPSTREAM" message="Unexpected error during autopsy" query={query} />;
   }
 
-  const dead = r.vitals.score < 50;
-  const scoreColor = r.vitals.score < 50 ? 'text-blood' : 'text-monitor';
+  const heartbeat = pulseFor(r);
+  const scoreColor = heartbeat === 'flatline' ? 'text-blood' : 'text-monitor';
   const cves = r.cves.ok ? r.cves.value : [];
   const deps = r.dependencies.ok ? r.dependencies.value : [];
 
@@ -78,7 +78,7 @@ export default async function SlabPage({ params }: { params: Promise<{ q: string
       </header>
 
       <section aria-label="Vital signs" className="rounded border border-line bg-surface p-5">
-        <Heartbeat state={dead ? 'flatline' : 'pulse'} />
+        <Heartbeat state={heartbeat} />
         <div className="mt-4 flex flex-wrap items-end gap-x-10 gap-y-3">
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-muted">Vital signs</p>
