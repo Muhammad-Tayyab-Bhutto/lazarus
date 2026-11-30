@@ -7,6 +7,7 @@
 //   lazarus certify --run PATH --input FILE.json     (writes <run>.certificate.json; refuses unless equivalent)
 //   lazarus link --run PATH [--fork URL] [--pr URL] [--pr-state draft|open]   (records fork/PR links for the certificate)
 //   lazarus ci --run PATH --repo OWNER/NAME --branch B   (after approval: enable Actions on the fork, wait for CI, record the result)
+//   lazarus collect-specs --run PATH --from DIR   (copies the Medium's .kiro/specs/<pkg> into runs/<pkg>/<id>/specs and logs them)
 //   lazarus approve --run PATH --by NAME --confirm PKG     (human only; agents must not call this)
 import { dirname, resolve as resolvePath } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -28,6 +29,7 @@ import { botSchema, type RunEvent } from './schemas';
 const BASE = process.env.INIT_CWD ?? process.cwd();
 const resolve = (p: string) => resolvePath(BASE, p);
 function repoRoot(from: string): string {
+  if (process.env.LAZARUS_ROOT) return resolvePath(process.env.LAZARUS_ROOT);
   for (let d = from; ; d = dirname(d)) { if (existsSync(resolvePath(d, 'pnpm-workspace.yaml')) || dirname(d) === d) return d; }
 }
 
@@ -35,8 +37,11 @@ const [cmd, ...rest] = process.argv.slice(2);
 const { values, positionals } = parseArgs({
   args: rest, allowPositionals: true,
   options: { root: { type: 'string' }, run: { type: 'string' }, bot: { type: 'string' }, action: { type: 'string' }, status: { type: 'string' }, summary: { type: 'string' },
-    artifact: { type: 'string', multiple: true }, via: { type: 'string' }, version: { type: 'string' }, config: { type: 'string' }, input: { type: 'string' }, repo: { type: 'string' }, branch: { type: 'string' }, fork: { type: 'string' }, pr: { type: 'string' }, 'pr-state': { type: 'string' }, runs: { type: 'string' }, by: { type: 'string' }, confirm: { type: 'string' } },
+    artifact: { type: 'string', multiple: true }, via: { type: 'string' }, version: { type: 'string' }, config: { type: 'string' }, input: { type: 'string' }, from: { type: 'string' }, repo: { type: 'string' }, branch: { type: 'string' }, fork: { type: 'string' }, pr: { type: 'string' }, 'pr-state': { type: 'string' }, runs: { type: 'string' }, by: { type: 'string' }, confirm: { type: 'string' } },
 });
+// Crew bots set LAZARUS_VIA=crew once in the gateway environment, so every event they cause is tagged without relying on the model remembering a flag.
+const VIA_DEFAULT = (process.env.LAZARUS_VIA as RunEvent['via'] | undefined) ?? undefined;
+const viaOf = (explicit?: string) => (explicit as RunEvent['via'] | undefined) ?? VIA_DEFAULT ?? 'tool';
 const need = (k: keyof typeof values) => { const v = values[k]; if (!v || Array.isArray(v)) throw new LazarusError('BAD_INPUT', `Missing --${k}`); return v as string; };
 const out_ = (o: unknown) => console.log(JSON.stringify(o, null, 2));
 const out = out_;
@@ -51,7 +56,7 @@ async function main() {
       const path = values.run ? resolve(values.run) : runLogPath(root, report.pkg, id);
       const v = report.latestVersion.ok ? report.latestVersion.value : '0.0.0';
       await createRunLog(path, { id, pkg: report.pkg, originalVersion: v, revivedVersion: v, autopsy: report });
-      await appendEvent(path, { bot: 'coroner', action: 'autopsy', status: 'ok', summary: `Vitals ${report.vitals.score}/100, cause of death: ${report.causeOfDeath}`, artifacts: [{ kind: 'report', path }] });
+      await appendEvent(path, { bot: 'coroner', action: 'autopsy', status: 'ok', via: viaOf(), summary: `Vitals ${report.vitals.score}/100, cause of death: ${report.causeOfDeath}`, artifacts: [{ kind: 'report', path }] });
       out({ runPath: path, pkg: report.pkg, score: report.vitals.score, cause: report.causeOfDeath, evidence: report.evidence });
       break;
     }
@@ -62,7 +67,7 @@ async function main() {
         const [kind, ...r] = a.split('='); const v = r.join('=');
         return { kind: kind as 'spec', ...(/^https?:/.test(v) ? { url: v } : { path: v }) };
       });
-      const log = await appendEvent(resolve(need('run')), { bot, action: need('action'), status, summary: need('summary'), ...(values.via ? { via: values.via as RunEvent['via'] } : {}), ...(artifacts.length ? { artifacts } : {}) });
+      const log = await appendEvent(resolve(need('run')), { bot, action: need('action'), status, summary: need('summary'), via: viaOf(values.via), ...(artifacts.length ? { artifacts } : {}) });
       out({ events: log.events.length });
       break;
     }
@@ -72,11 +77,11 @@ async function main() {
       const mod = await import(pathToFileURL(resolve(need('config'))).href);
       const cfg = (mod.default ?? mod.config) as Omit<ExorciseOptions, 'numRuns'> & { numRuns?: number };
       const numRuns = values.runs ? Number(values.runs) : cfg.numRuns ?? 1000;
-      await appendEvent(runPath, { bot: 'exorcist', action: 'exorcise', status: 'started', summary: `Differential test, seed ${cfg.seed}, ${numRuns} runs per function` });
+      await appendEvent(runPath, { bot: 'exorcist', action: 'exorcise', status: 'started', via: viaOf(), summary: `Differential test, seed ${cfg.seed}, ${numRuns} runs per function` });
       const result = await exorcise({ ...cfg, numRuns });
       await setExorcism(runPath, result);
       const c = result.counts;
-      await appendEvent(runPath, { bot: 'exorcist', action: 'exorcise', status: result.verdict === 'equivalent' ? 'ok' : 'failed',
+      await appendEvent(runPath, { bot: 'exorcist', action: 'exorcise', status: result.verdict === 'equivalent' ? 'ok' : 'failed', via: viaOf(),
         summary: `${result.verdict}: ${result.totalRuns} inputs, ${c.equivalentInputs} equivalent, ${c.declaredDivergences} declared, ${c.undeclaredDivergences} undeclared`, artifacts: [{ kind: 'test', path: runPath }] });
       out({ verdict: result.verdict, totalRuns: result.totalRuns, counts: c, functions: result.functions.map((f) => ({ name: f.name, status: f.status, numRuns: f.numRuns, skipReason: f.skipReason })) });
       if (result.verdict !== 'equivalent') process.exitCode = 3;
@@ -138,6 +143,20 @@ async function main() {
       await appendEvent(runPath, { bot: 'undertaker', action: 'ci', status: green ? 'ok' : 'failed', via: 'tool', summary: `GitHub Actions on the fork: ${result.conclusion} (${result.jobs.map((j) => `${j.name}: ${j.conclusion}`).join(', ')})`, artifacts: [{ kind: 'test', url: result.url }] });
       out({ conclusion: result.conclusion, url: result.url, next: green ? 'run: pnpm lazarus certify --run <log> --input <dir>/certify-input.json' : 'CI is not green: the certificate is NOT updated' });
       if (!green) process.exitCode = 3;
+      break;
+    }
+    case 'collect-specs': {
+      const runPath = resolve(need('run'));
+      const from = resolve(need('from'));
+      const log = await readRunLog(runPath);
+      const dest = resolvePath(runPath.replace(/\.json$/, ''), 'specs');
+      const { mkdir, readdir, copyFile } = await import('node:fs/promises');
+      await mkdir(dest, { recursive: true });
+      const files = (await readdir(from)).filter((f) => f.endsWith('.md'));
+      if (files.length === 0) throw new LazarusError('NOT_FOUND', `No .md specs in ${from}`);
+      for (const f of files) await copyFile(resolvePath(from, f), resolvePath(dest, f));
+      await appendEvent(runPath, { bot: 'medium', action: 'collect-specs', status: 'ok', via: viaOf(), summary: `Collected ${files.length} spec files for ${log.pkg}`, artifacts: files.map((f) => ({ kind: 'spec' as const, path: resolvePath(dest, f) })) });
+      out({ dest, files });
       break;
     }
     case 'approve': {

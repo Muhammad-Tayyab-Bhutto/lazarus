@@ -10,13 +10,18 @@ function guard(command: string, log?: object) {
   const cwd = mkdtempSync(join(tmpdir(), 'lz-guard-'));
   mkdirSync(join(cwd, 'runs', 'x'), { recursive: true });
   if (log) writeFileSync(join(cwd, 'runs', 'x', 'r.json'), JSON.stringify(log));
-  const r = spawnSync('node', [SCRIPT], { cwd, input: JSON.stringify({ tool_input: { command } }), encoding: 'utf8' });
+  // cwd is deliberately NOT the root: Crew bots run elsewhere, the guard must find runs/ via LAZARUS_ROOT.
+  const r = spawnSync('node', [SCRIPT], { cwd: tmpdir(), env: { ...process.env, LAZARUS_ROOT: cwd }, input: JSON.stringify({ tool_input: { command } }), encoding: 'utf8' });
   return { code: r.status, err: r.stderr };
 }
 const exo = (undeclared: number, verdict = 'equivalent') => ({ verdict, counts: { undeclaredDivergences: undeclared } });
 
 describe('Undertaker approval guard (PreToolUse hook)', () => {
   it('ignores commands that are not gated', () => expect(guard('ls -la').code).toBe(0));
+  it('gates gh repo create (the lodash.set ending) the same way', () => {
+    expect(guard('gh repo create me/lodash.set --public --source . --push', { pkg: 'x', exorcism: exo(0) }).code).toBe(2);
+    expect(guard('gh repo create me/lodash.set --public', { pkg: 'x', exorcism: exo(0), approval: { by: 'me', confirmedPkg: 'x' } }).code).toBe(0);
+  });
   it('blocks gh repo fork without approval', () => {
     const r = guard('gh repo fork a/b --clone=false', { pkg: 'x', exorcism: exo(0) });
     expect(r.code).toBe(2);

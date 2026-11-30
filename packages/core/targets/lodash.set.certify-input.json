@@ -1,0 +1,20 @@
+{
+  "afterVersion": "4.3.2-lazarus.1",
+  "afterCves": [],
+  "depsUpdated": [],
+  "build": { "before": "unknown", "after": "unknown" },
+  "patch": {
+    "author": "lazarus",
+    "upstreamRelease": false,
+    "cve": "CVE-2020-8203",
+    "statement": "This patch was written by the LAZARUS Surgeon and reviewed by a human. It is not an upstream release: lodash.set has no fixed version on npm (the fix shipped only in the main lodash package, 4.17.19). Anyone installing lodash.set from npm is still exposed."
+  },
+  "toolchain": {
+    "auditBefore": { "total": 0, "critical": 0, "high": 0 },
+    "auditAfter": { "total": 0, "critical": 0, "high": 0 },
+    "notes": [
+      "Divergence contract CVE-2020-8203: paths through __proto__, constructor or prototype stop at that key; every other input behaves exactly like lodash.set 4.3.2",
+      "An unpatched or partially patched build is rejected by the Exorcist (rehearsed: untouched, __proto__-only fix, over-blocking fix)"
+    ]
+  }
+}
