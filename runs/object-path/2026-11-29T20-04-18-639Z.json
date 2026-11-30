@@ -3,7 +3,7 @@
   "id": "2026-11-29T20-04-18-639Z",
   "pkg": "object-path",
   "originalVersion": "0.11.8",
-  "revivedVersion": "0.11.8",
+  "revivedVersion": "0.12.0",
   "startedAt": "2026-11-29T20:04:18.640Z",
   "events": [
     {
@@ -18,6 +18,70 @@
           "path": "/home/muhammadtayyabbhutto/Documents/lazarus/runs/object-path/2026-11-29T20-04-18-639Z.json"
         }
       ]
+    },
+    {
+      "ts": "2026-11-29T20:23:24.396Z",
+      "bot": "medium",
+      "action": "seance",
+      "status": "ok",
+      "summary": "Read index.js (320 LOC), test.js (90 tests) and README; wrote 7 requirements groups, quirks list and verification plan. No divergence contract: 0.11.8 has no open advisory.",
+      "via": "ide-chat",
+      "artifacts": [
+        {
+          "kind": "spec",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z/specs/requirements.md"
+        },
+        {
+          "kind": "spec",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z/specs/design.md"
+        },
+        {
+          "kind": "spec",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z/specs/tasks.md"
+        },
+        {
+          "kind": "spec",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z/specs/object-path.md"
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-30T13:25:26.024Z",
+      "bot": "surgeon",
+      "action": "baseline",
+      "status": "ok",
+      "summary": "Upstream 0.11.8 untouched: npm test 90 passing on Node 24; npm audit 32 advisories (6 critical, 16 high) in devDependencies; CI is Travis (service shut down)",
+      "via": "ide-chat"
+    },
+    {
+      "ts": "2026-11-30T13:25:34.998Z",
+      "bot": "surgeon",
+      "action": "port-to-typescript",
+      "status": "ok",
+      "summary": "src/index.ts: line-by-line port of the 320-line UMD factory; esbuild builds cjs, esm, umd (cjs/AMD/global) plus .d.cts/.d.mts; index.js kept as shim; exports map added",
+      "via": "ide-chat",
+      "artifacts": [
+        {
+          "kind": "diff",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z/surgery.patch"
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-30T13:25:45.846Z",
+      "bot": "surgeon",
+      "action": "tooling",
+      "status": "ok",
+      "summary": "Removed mocha, nyc, coveralls, Travis; tests run on node:test through a globals shim; GitHub Actions CI on Node 20/22/24",
+      "via": "ide-chat"
+    },
+    {
+      "ts": "2026-11-30T13:25:57.741Z",
+      "bot": "surgeon",
+      "action": "verify",
+      "status": "ok",
+      "summary": "Unchanged test.js: 90 passing against dist build. Smoke: require, import, UMD (global, AMD, CJS), types under nodenext and node10. npm audit: 0 vulnerabilities (was 32)",
+      "via": "ide-chat"
     }
   ],
   "autopsy": {

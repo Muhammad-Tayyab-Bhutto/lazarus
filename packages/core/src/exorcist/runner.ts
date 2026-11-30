@@ -117,17 +117,24 @@ async function run(opts: ExorciseOptions, original: Side, revived: Side): Promis
       counterexample = { input: encode(args), original: wireOutcome(ev.original), revived: wireOutcome(ev.revived), shrinks: res.failed ? res.numShrinks : 0 };
     }
 
-    // Phase 3: keep one shrunk blocked attack for the certificate.
+    // Phase 3: keep one shrunk blocked attack for the certificate. Prefer one where the original actually polluted
+    // Object.prototype (the real exploit); fall back to any declared divergence.
     if (contractHere && tally.declaredDivergences > 0 && !contractExample) {
-      const res = await fc.check(
-        fc.asyncProperty(spec.args, async (args) => (await evaluate(args)).cls !== 'declared'),
-        { seed: opts.seed, numRuns: opts.numRuns },
-      );
-      if (res.failed) {
+      for (const requirePollution of [true, false]) {
+        const res = await fc.check(
+          fc.asyncProperty(spec.args, async (args) => {
+            const ev = await evaluate(args);
+            return !(ev.cls === 'declared' && (!requirePollution || (ev.original.pollution?.length ?? 0) > 0));
+          }),
+          { seed: opts.seed, numRuns: opts.numRuns },
+        );
+        if (!res.failed) continue;
         const args = res.counterexample![0] as unknown[];
         const ev = await evaluate(args);
-        if (ev.cls === 'declared' && ev.expected)
+        if (ev.cls === 'declared' && ev.expected) {
           contractExample = { input: encode(args), original: wireOutcome(ev.original), revived: wireOutcome(ev.revived), expected: wireOutcome(ev.expected), shrinks: res.numShrinks };
+          break;
+        }
       }
     }
 

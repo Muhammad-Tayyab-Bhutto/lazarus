@@ -58,6 +58,14 @@ function exportsOf(m) {
   const out = [];
   if (typeof m === 'function') out.push('default');
   if (m && (typeof m === 'object' || typeof m === 'function'))
-    for (const k of Object.keys(m)) { try { if (typeof m[k] === 'function') out.push(k); } catch {} }
+    for (const k of Object.keys(m)) {
+      try {
+        if (typeof m[k] === 'function') {
+          out.push(k);
+          // one level of nested functions, e.g. `withInheritedProps.get`
+          for (const k2 of Object.keys(m[k])) if (typeof m[k][k2] === 'function') out.push(`${k}.${k2}`);
+        }
+      } catch {}
+    }
   return out;
 }

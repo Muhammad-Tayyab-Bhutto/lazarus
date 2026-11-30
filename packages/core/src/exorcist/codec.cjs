@@ -37,6 +37,10 @@ function encode(v, seen = new WeakSet()) {
       let x; try { x = v[k]; } catch { x = '[Getter threw]'; }
       def(out, k, encode(x, seen));
     }
+    const proto = Object.getPrototypeOf(v);
+    // Prototype chains matter to libraries that distinguish own from inherited properties.
+    if (proto === null) return { [T]: 'nullproto', own: out };
+    if (proto !== Object.prototype && proto !== Array.prototype) return { [T]: 'inh', own: out, proto: encode(proto, seen) };
     if (T in out) return { [T]: 'esc', v: out };
     return out;
   } finally { seen.delete(v); }
@@ -62,10 +66,12 @@ function decode(w) {
     case 're': return new RegExp(w.s, w.f);
     case 'map': return new Map(w.v.map(([k, x]) => [decode(k), decode(x)]));
     case 'set': return new Set(w.v.map(decode));
-    case 'fn': return function () {};
+    case 'fn': { const f = function () {}; Object.defineProperty(f, 'name', { value: w.v }); return f; }
     case 'sym': return Symbol(w.v);
     case 'err': { const e = new Error(w.message); e.name = w.name; return e; }
     case 'circular': return '[Circular]';
+    case 'nullproto': { const o = Object.create(null); for (const k of Object.keys(w.own)) def(o, k, decode(w.own[k])); return o; }
+    case 'inh': { const o = Object.create(decode(w.proto)); for (const k of Object.keys(w.own)) def(o, k, decode(w.own[k])); return o; }
     case 'esc': { const o = {}; for (const k of Object.keys(w.v)) def(o, k, decode(w.v[k])); return o; }
     default: break;
   }

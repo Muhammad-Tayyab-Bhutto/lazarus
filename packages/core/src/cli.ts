@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 // LAZARUS command line: the glue the Kiro agents call (via shell) to read/write the run log.
 //   lazarus autopsy <pkg|url> [--root DIR] [--run PATH]
-//   lazarus event --run PATH --bot BOT --action A --status S --summary TEXT [--artifact kind=path-or-url]...
+//   lazarus event --run PATH --bot BOT --action A --status S --summary TEXT [--via kiro-agent|ide-chat|tool] [--artifact kind=path-or-url]...
 //   lazarus set-version --run PATH --version V
 //   lazarus exorcise --run PATH --config FILE [--runs N]
 //   lazarus approve --run PATH --by NAME --confirm PKG     (human only; agents must not call this)
@@ -26,7 +26,7 @@ const [cmd, ...rest] = process.argv.slice(2);
 const { values, positionals } = parseArgs({
   args: rest, allowPositionals: true,
   options: { root: { type: 'string' }, run: { type: 'string' }, bot: { type: 'string' }, action: { type: 'string' }, status: { type: 'string' }, summary: { type: 'string' },
-    artifact: { type: 'string', multiple: true }, version: { type: 'string' }, config: { type: 'string' }, runs: { type: 'string' }, by: { type: 'string' }, confirm: { type: 'string' } },
+    artifact: { type: 'string', multiple: true }, via: { type: 'string' }, version: { type: 'string' }, config: { type: 'string' }, runs: { type: 'string' }, by: { type: 'string' }, confirm: { type: 'string' } },
 });
 const need = (k: keyof typeof values) => { const v = values[k]; if (!v || Array.isArray(v)) throw new LazarusError('BAD_INPUT', `Missing --${k}`); return v as string; };
 const out = (o: unknown) => console.log(JSON.stringify(o, null, 2));
@@ -52,7 +52,7 @@ async function main() {
         const [kind, ...r] = a.split('='); const v = r.join('=');
         return { kind: kind as 'spec', ...(/^https?:/.test(v) ? { url: v } : { path: v }) };
       });
-      const log = await appendEvent(resolve(need('run')), { bot, action: need('action'), status, summary: need('summary'), ...(artifacts.length ? { artifacts } : {}) });
+      const log = await appendEvent(resolve(need('run')), { bot, action: need('action'), status, summary: need('summary'), ...(values.via ? { via: values.via as RunEvent['via'] } : {}), ...(artifacts.length ? { artifacts } : {}) });
       out({ events: log.events.length });
       break;
     }

@@ -59,6 +59,8 @@ export const runEventSchema = z.object({
   action: z.string(),
   status: z.enum(['started', 'ok', 'failed', 'skipped', 'awaiting-approval']),
   summary: z.string(),
+  /** Who executed the step: a Kiro custom agent run (kiro-cli / Crew) or the Kiro IDE chat session acting in that bot's role. */
+  via: z.enum(['kiro-agent', 'ide-chat', 'tool']).optional(),
   artifacts: z
     .array(
       z.object({

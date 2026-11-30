@@ -4,6 +4,8 @@ import type { Outcome } from '../schemas';
 export function deepEqual(a: unknown, b: unknown, seen = new WeakMap<object, object>()): boolean {
   if (Object.is(a, b) || a === b) return true;
   if (typeof a === 'number' && typeof b === 'number') return Number.isNaN(a) && Number.isNaN(b);
+  // Functions cross the wire as stubs; two functions are the same observable value if they share a name.
+  if (typeof a === 'function' && typeof b === 'function') return a.name === b.name;
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
   if (seen.get(a) === b) return true;
   seen.set(a, b);
