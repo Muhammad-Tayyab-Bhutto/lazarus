@@ -53,6 +53,14 @@ export default async function CertificatePage({ params }: { params: Promise<{ pk
         <p className="font-mono text-sm text-muted">{eq.totalRuns.toLocaleString('en-US')} generated inputs across {eq.functionsTested} functions ({eq.functionsSkipped} skipped), differential property-based testing with fast-check.</p>
       </section>
 
+      {c.patch && (
+        <section aria-labelledby="provenance" role="note" className="space-y-1 rounded border border-blood-deep bg-surface p-5">
+          <h2 id="provenance" className="font-display text-2xl text-blood">This patch is ours, not an upstream release</h2>
+          <p>{c.patch.statement}</p>
+          <p className="font-mono text-sm text-muted">Advisory: {c.patch.cve}. Upstream release: none. Anyone installing the original package from npm is still exposed.</p>
+        </section>
+      )}
+
       {eq.contract && (
         <section aria-labelledby="contract" className="space-y-3">
           <h2 id="contract" className="font-display text-2xl">Intentional divergence contract: {eq.contract.id}</h2>

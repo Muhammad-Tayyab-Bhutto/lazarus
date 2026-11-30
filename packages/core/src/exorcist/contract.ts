@@ -32,8 +32,13 @@ export interface Classified {
 
 /**
  * Total and exclusive classification of one input.
- * equivalent: outcomes equal. declared: differs, in class, revived matches `expected` without pollution.
- * undeclared: everything else (including every divergence when no contract exists).
+ *
+ * Outside the declared class: `equivalent` if outcomes are equal, else `undeclared`.
+ * Inside the declared class the contract's `expected` outcome is REQUIRED of the revived side, and the revived side
+ * must not have polluted any shared prototype. Then: `equivalent` if original, revived and expected all agree;
+ * `declared` if the original differs but the revived matches expected; `undeclared` (violatesExpected) otherwise.
+ * That last case includes a revived build that is still vulnerable in exactly the way the original is.
+ * Without a contract every divergence is `undeclared`.
  */
 export function classify(
   contract: DivergenceContract | undefined,
@@ -42,11 +47,11 @@ export function classify(
   revived: Outcome,
   expected: Outcome | undefined,
 ): Classified {
-  if (outcomeEquals(original, revived)) return { class: 'equivalent' };
-  if (!contract || !matchesPredicate(contract, args)) return { class: 'undeclared', reason: 'outsideClass' };
+  const inClass = !!contract && matchesPredicate(contract, args);
+  if (!inClass) return outcomeEquals(original, revived) ? { class: 'equivalent' } : { class: 'undeclared', reason: 'outsideClass' };
   const clean = !revived.pollution || revived.pollution.length === 0;
-  if (expected && clean && outcomeEquals(revived, expected)) return { class: 'declared' };
-  return { class: 'undeclared', reason: 'violatesExpected' };
+  if (!expected || !clean || !outcomeEquals(revived, expected)) return { class: 'undeclared', reason: 'violatesExpected' };
+  return outcomeEquals(original, revived) ? { class: 'equivalent' } : { class: 'declared' };
 }
 
 export interface Tally {

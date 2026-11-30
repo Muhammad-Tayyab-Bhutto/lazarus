@@ -13,6 +13,8 @@ export interface CertifyInput {
   build: { before: 'passing' | 'failing' | 'unknown'; after: 'passing' | 'failing' | 'unknown' };
   toolchain?: ResurrectionCertificate['toolchain'];
   ci?: ResurrectionCertificate['ci'];
+  /** Mandatory when the run declared a divergence contract (the fix is ours, not an upstream release). */
+  patch?: ResurrectionCertificate['patch'];
   pr?: ResurrectionCertificate['pr'];
   fork?: ResurrectionCertificate['fork'];
 }
@@ -26,6 +28,14 @@ export function buildCertificate(log: RunLog, input: CertifyInput): Resurrection
   if (!ex) throw new LazarusError('BAD_INPUT', 'Cannot certify: the run has no exorcism result');
   if (ex.verdict !== 'equivalent') throw new LazarusError('BAD_INPUT', `Cannot certify: exorcism verdict is "${ex.verdict}"`);
   if (ex.counts.undeclaredDivergences !== 0) throw new LazarusError('BAD_INPUT', `Cannot certify: ${ex.counts.undeclaredDivergences} undeclared divergences`);
+
+  if (ex.contract && !input.patch)
+    throw new LazarusError('BAD_INPUT', `Cannot certify: the run declares a divergence contract (${ex.contract.id}) so the certificate must state who wrote the patch`);
+  if (ex.contract && input.patch && input.patch.cve !== ex.contract.id)
+    throw new LazarusError('BAD_INPUT', `Cannot certify: patch cites ${input.patch.cve} but the contract is ${ex.contract.id}`);
+
+  if (ex.contract && ex.counts.declaredDivergences === 0)
+    throw new LazarusError('BAD_INPUT', `Cannot certify: contract ${ex.contract.id} is declared but no blocked attack was observed, so the advisory is not shown to be closed`);
 
   const beforeCves = log.autopsy.cves.ok ? log.autopsy.cves.value.map((c) => c.id) : [];
   const afterCves = input.afterCves ?? [];
@@ -53,6 +63,7 @@ export function buildCertificate(log: RunLog, input: CertifyInput): Resurrection
     },
     ...(input.toolchain ? { toolchain: input.toolchain } : {}),
     ...(input.ci ? { ci: input.ci } : {}),
+    ...(input.patch ? { patch: input.patch } : {}),
     publish: { target: 'npm', status: 'available-after-approval' },
     ...(input.pr ? { pr: input.pr } : {}),
     ...(input.fork ? { fork: input.fork } : {}),

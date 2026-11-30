@@ -9,7 +9,8 @@ let mod;
 let loadError;
 try { mod = require(target); } catch (e) { loadError = e; }
 
-const PROTOS = [['Object.prototype', Object.prototype], ['Array.prototype', Array.prototype], ['Function.prototype', Function.prototype]];
+// Shared mutable globals a library could pollute. `constructor.x = v` paths reach the constructors, not just the prototypes.
+const PROTOS = [['Object.prototype', Object.prototype], ['Array.prototype', Array.prototype], ['Function.prototype', Function.prototype], ['Object', Object], ['Array', Array], ['Function', Function]];
 const snapshot = () => PROTOS.map(([, p]) => new Set(Reflect.ownKeys(p)));
 
 function pollutionSince(before) {

@@ -59,8 +59,8 @@ export const runEventSchema = z.object({
   action: z.string(),
   status: z.enum(['started', 'ok', 'failed', 'skipped', 'awaiting-approval']),
   summary: z.string(),
-  /** Who executed the step: a Kiro custom agent run (kiro-cli / Crew) or the Kiro IDE chat session acting in that bot's role. */
-  via: z.enum(['kiro-agent', 'ide-chat', 'tool']).optional(),
+  /** Who executed the step: `crew` = a Kiro Crew bot, `kiro-agent` = a custom agent run directly with kiro-cli, `ide-chat` = the Kiro IDE chat session acting in that bot's role, `tool` = deterministic LAZARUS code. */
+  via: z.enum(['crew', 'kiro-agent', 'ide-chat', 'tool']).optional(),
   artifacts: z
     .array(
       z.object({
@@ -176,6 +176,15 @@ export const certificateSchema = z.object({
     contract: divergenceContractSchema.optional(),
     contractExample: contractExampleSchema.optional(),
   }),
+  /** Who wrote the change that closes the contract's CVE. Required whenever a divergence contract exists. */
+  patch: z
+    .object({
+      author: z.literal('lazarus'),
+      upstreamRelease: z.literal(false),
+      cve: z.string(),
+      statement: z.string().min(20),
+    })
+    .optional(),
   /** Real CI evidence from the fork (replaces the local-only build claim once present). */
   ci: z
     .object({

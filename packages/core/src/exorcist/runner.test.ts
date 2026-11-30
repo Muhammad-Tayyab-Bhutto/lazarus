@@ -28,12 +28,23 @@ const run = (o: string, r: string, c?: DivergenceContract) =>
   exorcise({ original: side(o), revived: side(r), functions: [{ name: 'set', args }], contract: c, seed: 1234, numRuns: 400 });
 
 describe('exorcise (real sandboxed child processes)', () => {
-  it('self vs self is equivalent with zero divergences of any kind', async () => {
-    const r = await run('vulnerable-set', 'vulnerable-set', contract);
+  it('self vs self WITHOUT a contract is equivalent with zero divergences of any kind', async () => {
+    const r = await run('vulnerable-set', 'vulnerable-set');
     expect(r.verdict).toBe('equivalent');
+    expect(r.counts).toEqual({ equivalentInputs: 400, declaredDivergences: 0, undeclaredDivergences: 0 });
+  }, 90_000);
+
+  it('an unpatched build can never be certified against a contract, even though it matches the original exactly', async () => {
+    const r = await run('vulnerable-set', 'vulnerable-set', contract);
+    expect(r.verdict).toBe('diverged');
     expect(r.counts.declaredDivergences).toBe(0);
-    expect(r.counts.undeclaredDivergences).toBe(0);
-    expect(r.counts.equivalentInputs).toBe(400);
+    expect(r.undeclaredBreakdown!.violatesExpected).toBeGreaterThan(0);
+  }, 90_000);
+
+  it('a partial fix (blocks __proto__ only) is rejected because constructor.prototype paths still pollute', async () => {
+    const r = await run('vulnerable-set', 'partial-fix-set', contract);
+    expect(r.verdict).toBe('diverged');
+    expect(r.undeclaredBreakdown!.violatesExpected).toBeGreaterThan(0);
   }, 90_000);
 
   it('vulnerable vs fixed WITH the contract: divergences are declared, none undeclared, and an attack example is kept', async () => {

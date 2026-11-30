@@ -31,7 +31,7 @@ Glossary: **Target** = the dead npm package/GitHub repo. **Original** = the pinn
 2. THE Surgeon SHALL write only inside an isolated working copy and SHALL NOT have publish or push permissions.
 3. THE Exorcist SHALL be read-only on source and SHALL write only results to the run log.
 4. THE Undertaker SHALL NOT fork, push or open a PR until a human approval is recorded in the run log.
-5. EACH bot step SHALL append a timestamped event to the run log: bot, action, status, artifacts (paths), and summary.
+5. EACH bot step SHALL append a timestamped event to the run log: bot, action, status, artifacts (paths), summary, and `via` (`crew` for a Kiro Crew bot, `kiro-agent`, `ide-chat`, or `tool`).
 6. THE crew SHALL be defined as custom agents in `.kiro/agents/`, one per bot.
 7. UPON approval, THE Undertaker SHALL create a GitHub fork under the approving user's account and push the revived branch there.
 8. IF the upstream repository exists and is not archived and the Target has its own upstream repo, THEN THE Undertaker SHALL open a draft PR upstream; otherwise it SHALL stop at the fork and record the reason in the run log.
@@ -60,6 +60,7 @@ Glossary: **Target** = the dead npm package/GitHub repo. **Original** = the pinn
 5. WHEN approval is recorded locally, THE Undertaker SHALL act per R4.7 to R4.9 (fork, draft PR where applicable); it SHALL NOT merge or `npm publish`.
 6. THE Certificate SHALL show prominently the three counts `equivalentInputs`, `declaredDivergences` and `undeclaredDivergences` (always 0), and, when a contract exists, the contract (CVE ID, predicate, expected behavior) and one shrunk example of the blocked attack with original and revived outcomes.
 7. THE Certificate SHALL show the npm publish step as "available after maintainer/owner approval" and SHALL NOT offer any control that publishes.
+8. WHEN a divergence contract exists, THE Certificate SHALL state prominently that the patch was authored by LAZARUS and is not an upstream release, and SHALL cite the contract's advisory id; certificate generation SHALL fail without that statement.
 
 ## R8. Real resurrections
 1. THE project SHALL include at least 2 recorded resurrections with real PR or fork links, each with a valid run log and certificate.
@@ -80,7 +81,7 @@ Glossary: **Target** = the dead npm package/GitHub repo. **Original** = the pinn
 1. A resurrection MAY declare one divergence contract: `{ id (e.g. a CVE ID), description, predicate, expected }`. THE contract SHALL be serializable JSON and SHALL be stored in the run log and certificate.
 2. THE `predicate` SHALL be a pure function of the call arguments (declared as data, e.g. "path argument contains any of `__proto__`, `constructor`, `prototype`"); path arguments SHALL be recognized in dotted-string, bracket-string and array forms.
 3. THE `expected` behavior SHALL define the required revived outcome for every input inside the class, and SHALL include the invariant that `Object.prototype` is not modified by the revived side.
-4. FOR every input, THE contract checker SHALL classify the result as exactly one of: `equivalent` (original and revived outcomes equal), `declared` (outcomes differ, input is inside the class, and the revived outcome matches `expected`), or `undeclared` (every other divergence, including in-class divergences that do not match `expected`).
+4. FOR every input, THE contract checker SHALL classify the result as exactly one of: `equivalent`, `declared`, or `undeclared`. Outside the class, `equivalent` means original and revived outcomes are equal; anything else is `undeclared`. Inside the class the `expected` outcome is required of the revived side and the revived side must not pollute any shared prototype: `equivalent` if original, revived and expected agree; `declared` if the original differs but the revived matches `expected`; `undeclared` otherwise. In particular a revived build that is still vulnerable exactly like the original is `undeclared`, never `equivalent`.
 5. THE Exorcist SHALL report `equivalentInputs`, `declaredDivergences`, `undeclaredDivergences`, and their sum SHALL equal the number of inputs run.
 6. THE verdict SHALL be `diverged` if `undeclaredDivergences > 0`; `inconclusive` if a contract is declared but `declaredDivergences + in-class equivalent inputs` is 0 (the class was never exercised); otherwise `equivalent`.
 7. WHEN a contract is declared, THE input generators SHALL deliberately produce in-class inputs (at least 25% of runs for the affected function), including all three path forms and unsafe segments at every position.

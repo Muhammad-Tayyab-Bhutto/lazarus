@@ -64,7 +64,7 @@ async function run(opts: ExorciseOptions, original: Side, revived: Side): Promis
       const [o, r] = await Promise.all([original.call(spec.name, args), revived.call(spec.name, args)]);
       const inClass = !!contractHere && matchesPredicate(contractHere, args);
       let expected: Outcome | undefined;
-      if (contractHere && inClass && !outcomeEquals(o, r)) {
+      if (contractHere && inClass) {
         const ref = references[contractHere.expected.reference];
         expected = ref ? await ref(args, (a) => original.call(spec.name, a), contractHere.predicate.segments) : undefined;
       }

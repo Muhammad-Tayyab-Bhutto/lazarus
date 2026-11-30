@@ -61,4 +61,22 @@ describe('buildCertificate', () => {
       return c.after.vitals >= 0 && c.after.vitals <= 100;
     }));
   });
+
+  describe('patch provenance when a divergence contract exists', () => {
+    const contract = { id: 'CVE-2020-8203', description: 'x', fn: 'default', predicate: { kind: 'path-contains' as const, arg: 1, segments: ['__proto__'] }, expected: { reference: 'r', invariants: ['no-prototype-pollution' as const], description: 'd' } };
+    const withContract = () => log([], exo({ contract }));
+    const patch = { author: 'lazarus' as const, upstreamRelease: false as const, cve: 'CVE-2020-8203', statement: 'This patch was written by LAZARUS, not released upstream.' };
+    it('refuses when the contract was declared but no attack was ever blocked', () => {
+      const none = exo({ contract, counts: { equivalentInputs: 10, declaredDivergences: 0, undeclaredDivergences: 0 } });
+      expect(() => buildCertificate(log([], none), { ...input, patch })).toThrow(/no blocked attack/);
+    });
+    it('refuses to certify without a patch statement', () => expect(() => buildCertificate(withContract(), input)).toThrow(/who wrote the patch/));
+    it('refuses a patch that cites a different CVE', () => expect(() => buildCertificate(withContract(), { ...input, patch: { ...patch, cve: 'CVE-1' } })).toThrow(/cites/));
+    it('carries the statement into the certificate', () => {
+      const c = buildCertificate(withContract(), { ...input, patch });
+      expect(c.patch).toEqual(patch);
+      expect(c.patch?.upstreamRelease).toBe(false);
+    });
+    it('needs no patch statement when there is no contract', () => expect(buildCertificate(log([], exo()), input).patch).toBeUndefined());
+  });
 });

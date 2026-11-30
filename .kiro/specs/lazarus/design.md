@@ -129,9 +129,9 @@ interface ResurrectionCertificate {
 Module `core/exorcist/contract.ts`, pure, no I/O.
 - `matchesPredicate(contract, args): boolean`. For `path-contains`, the path argument is normalized to segments: arrays use their elements stringified; strings are split on `.`, `[`, `]` and quotes (`'a.__proto__.b'`, `'a["__proto__"].b'`, `'a[__proto__]'`). True if any segment is in `segments`.
 - `classify(contract | undefined, args, original, revived, expected): Classification`:
-  1. `outcomeEquals(original, revived)` → `equivalent`.
-  2. no contract, or predicate false → `undeclared`.
-  3. `outcomeEquals(revived, expected)` and `revived.pollution` empty → `declared`; else `undeclared` (counted under `violatesExpected`).
+  1. input outside the class (or no contract): `equivalent` if `outcomeEquals(original, revived)`, else `undeclared` (outsideClass).
+  2. input inside the class: `undeclared` (violatesExpected) unless `expected` exists, the revived outcome has no `pollution`, and `outcomeEquals(revived, expected)`; then `equivalent` if the original also equals revived, else `declared`.
+     (Found by rehearsal on lodash.set: an unpatched or half-patched build equals the original exactly, so equality alone would certify a vulnerable build. The expected outcome is therefore computed for every in-class input.)
 - `expected` outcome comes from a named reference in a registry (`references[contract.expected.reference](args, callOriginal)`). For `lodash.set` the reference is `set-stop-at-unsafe-key`: take the path prefix before the first unsafe segment, apply the *original* `set` with the sentinel key appended, then remove the sentinel. That reproduces the upstream fix (create intermediates, assign nothing, return the object) without trusting the revived code.
 - Worker protocol: before each call the child snapshots `Object.getOwnPropertyNames(Object.prototype)` (and Array/Function prototypes), after the call computes `pollution` = added/changed keys, then deletes them. The original side being polluted therefore never corrupts later inputs.
 - Counts: `equivalentInputs + declaredDivergences + undeclaredDivergences === totalRuns` (checked by assertion in the runner and by property test).

@@ -49,8 +49,12 @@ describe('pathSegments / matchesPredicate', () => {
 });
 
 describe('classify', () => {
-  it('equal outcomes are never divergences, whatever the contract or predicate', () => {
-    fc.assert(fc.property(args, outcome, fc.option(outcome, { nil: undefined }), fc.boolean(), (a, o, exp, withC) =>
+  const inClassArgs = attackPath(contract).map((p) => [{}, p, 1] as unknown[]);
+  const outClassArgs = benignPath(contract).map((p) => [{}, p, 1] as unknown[]);
+  const clean = (o: Outcome): Outcome => ({ ...o, pollution: [] });
+
+  it('outside the class, equal outcomes are never divergences, whatever the contract', () => {
+    fc.assert(fc.property(outClassArgs, outcome, fc.option(outcome, { nil: undefined }), fc.boolean(), (a, o, exp, withC) =>
       classify(withC ? contract : undefined, a, o, structuredClone(o), exp).class === 'equivalent'));
   });
 
@@ -69,37 +73,50 @@ describe('classify', () => {
   });
 
   it('a divergence outside the declared class is undeclared even if it matches expected', () => {
-    fc.assert(fc.property(benignPath(contract), outcome, outcome, (p, o, r) =>
-      outcomeEquals(o, r) || classify(contract, [{}, p, 1], o, r, r).class === 'undeclared'));
+    fc.assert(fc.property(outClassArgs, outcome, outcome, (a, o, r) =>
+      outcomeEquals(o, r) || classify(contract, a, o, r, r).class === 'undeclared'));
   });
 
-  it('in-class divergence that matches expected and leaves the prototype clean is declared', () => {
-    fc.assert(fc.property(attackPath(contract), outcome, outcome, (p, o, r) => {
-      const clean: Outcome = { ...r, pollution: [] };
-      const polluted: Outcome = { ...o, pollution: ['polluted'] };
-      return classify(contract, [{}, p, 1], polluted, clean, clean).class === 'declared';
+  it('in class: revived equals expected and is clean, original differs -> declared', () => {
+    fc.assert(fc.property(inClassArgs, outcome, outcome, (a, o, r) => {
+      const rv = clean(r); const orig: Outcome = { ...o, pollution: ['polluted'] };
+      return classify(contract, a, orig, rv, rv).class === 'declared';
     }));
   });
 
-  it('in-class divergence that does NOT match expected is undeclared (violatesExpected)', () => {
-    fc.assert(fc.property(attackPath(contract), outcome, outcome, outcome, (p, o, r, exp) => {
-      fc.pre(!outcomeEquals(o, r) && !outcomeEquals(r, exp));
-      const c = classify(contract, [{}, p, 1], o, r, exp);
+  it('in class: original, revived and expected all agree and are clean -> equivalent', () => {
+    fc.assert(fc.property(inClassArgs, outcome, (a, o) => {
+      const c = clean(o);
+      return classify(contract, a, c, structuredClone(c), structuredClone(c)).class === 'equivalent';
+    }));
+  });
+
+  it('in class: revived that does not match expected is undeclared (violatesExpected)', () => {
+    fc.assert(fc.property(inClassArgs, outcome, outcome, outcome, (a, o, r, exp) => {
+      fc.pre(!outcomeEquals(clean(r), exp));
+      const c = classify(contract, a, o, clean(r), exp);
       return c.class === 'undeclared' && c.reason === 'violatesExpected';
     }));
   });
 
-  it('a revived outcome that still pollutes is never declared, even when it equals expected', () => {
-    fc.assert(fc.property(attackPath(contract), outcome, (p, o) => {
-      const dirty: Outcome = { ...o, pollution: ['polluted'] };
-      const orig: Outcome = { kind: 'value', value: 'different-marker' };
-      return classify(contract, [{}, p, 1], orig, dirty, dirty).class === 'undeclared';
+  it('in class: a revived build that is vulnerable exactly like the original is undeclared, not equivalent', () => {
+    fc.assert(fc.property(inClassArgs, outcome, outcome, (a, o, exp) => {
+      const vulnerable: Outcome = { ...o, pollution: ['Object.prototype.polluted'] };
+      const c = classify(contract, a, vulnerable, structuredClone(vulnerable), exp);
+      return c.class === 'undeclared' && c.reason === 'violatesExpected';
     }));
   });
 
-  it('missing expected outcome makes in-class divergence undeclared', () => {
-    fc.assert(fc.property(attackPath(contract), (p) =>
-      classify(contract, [{}, p, 1], { kind: 'value', value: 1 }, { kind: 'value', value: 2 }, undefined).class === 'undeclared'));
+  it('in class: a revived outcome that still pollutes is never declared, even when it equals expected', () => {
+    fc.assert(fc.property(inClassArgs, outcome, (a, o) => {
+      const dirty: Outcome = { ...o, pollution: ['polluted'] };
+      return classify(contract, a, { kind: 'value', value: 'different-marker' }, dirty, dirty).class === 'undeclared';
+    }));
+  });
+
+  it('in class: a missing expected outcome makes every input undeclared', () => {
+    fc.assert(fc.property(inClassArgs, outcome, outcome, (a, o, r) =>
+      classify(contract, a, o, r, undefined).class === 'undeclared' && classify(contract, a, o, structuredClone(o), undefined).class === 'undeclared'));
   });
 });
 
