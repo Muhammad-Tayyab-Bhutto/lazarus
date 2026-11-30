@@ -1,4 +1,4 @@
-From 8d18848b64961cf91c8eafb1110010f6d9d0388a Mon Sep 17 00:00:00 2001
+From 6e2117b39334bec801ae00faeb11802ff50e2e35 Mon Sep 17 00:00:00 2001
 From: Muhammad-Tayyab-Bhutto <developer.muhammadtayyab@gmail.com>
 Date: Mon, 30 Nov 2026 21:53:48 +0500
 Subject: [PATCH] Resurrect: TypeScript port, dual CJS/ESM + UMD build, bundled
@@ -18,7 +18,7 @@ Behavior is unchanged from 0.11.8: all 90 upstream tests pass unmodified.
 Produced with LAZARUS (Kiroween 2026). Evidence: 95,000 generated inputs,
 0 divergences from 0.11.8. Certificate and specs are linked in the PR.
 ---
- .github/workflows/ci.yml |  21 +++
+ .github/workflows/ci.yml |  22 +++
  .gitignore               |   1 +
  .travis.yml              |   7 -
  README.md                |   6 +-
@@ -29,7 +29,7 @@ Produced with LAZARUS (Kiroween 2026). Evidence: 95,000 generated inputs,
  src/cjs.ts               |   3 +
  src/index.ts             | 345 +++++++++++++++++++++++++++++++++++++++
  tsconfig.json            |  13 ++
- 11 files changed, 468 insertions(+), 340 deletions(-)
+ 11 files changed, 469 insertions(+), 340 deletions(-)
  create mode 100644 .github/workflows/ci.yml
  delete mode 100755 .travis.yml
  create mode 100644 scripts/build.mjs
@@ -40,15 +40,16 @@ Produced with LAZARUS (Kiroween 2026). Evidence: 95,000 generated inputs,
 
 diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
 new file mode 100644
-index 0000000..47e5999
+index 0000000..59099bf
 --- /dev/null
 +++ b/.github/workflows/ci.yml
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,22 @@
 +name: CI
 +on:
 +  push:
-+    branches: [master]
++    branches: [master, 'lazarus/**']
 +  pull_request:
++  workflow_dispatch:
 +jobs:
 +  test:
 +    runs-on: ubuntu-latest
