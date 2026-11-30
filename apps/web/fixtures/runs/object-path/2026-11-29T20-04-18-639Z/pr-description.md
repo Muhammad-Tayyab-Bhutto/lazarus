@@ -21,7 +21,7 @@ Behavior. No new runtime dependencies. No new public functions. The license is u
 - Types were checked under `nodenext` and `node10` module resolution.
 
 The full certificate (counts, seed, before/after) is here: https://lazarus-iota.vercel.app/cert/object-path/2026-11-29T20-04-18-639Z
-The behavior spec I reverse-engineered from your code and tests, which the proof checks against, is here: {{LAZARUS_REPO_URL}}/tree/main/runs/object-path/2026-11-29T20-04-18-639Z/specs
+The behavior spec I reverse-engineered from your code and tests, which the proof checks against, is here: https://github.com/Muhammad-Tayyab-Bhutto/lazarus/tree/main/runs/object-path/2026-11-29T20-04-18-639Z/specs
 
 ## Things you should know
 
