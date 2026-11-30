@@ -1,6 +1,7 @@
-From 6e2117b39334bec801ae00faeb11802ff50e2e35 Mon Sep 17 00:00:00 2001
-From: Muhammad-Tayyab-Bhutto <developer.muhammadtayyab@gmail.com>
-Date: Mon, 30 Nov 2026 21:53:48 +0500
+From d9acdb00e737b4689be0c0253e0a616a4d332b40 Mon Sep 17 00:00:00 2001
+From: Muhammad-Tayyab-Bhutto
+ <79717215+Muhammad-Tayyab-Bhutto@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 00:19:25 +0500
 Subject: [PATCH] Resurrect: TypeScript port, dual CJS/ESM + UMD build, bundled
  types, modern CI
 
