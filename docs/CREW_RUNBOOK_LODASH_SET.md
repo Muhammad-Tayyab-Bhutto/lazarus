@@ -16,10 +16,7 @@ Legend: **[you]** = you click or type. **[bot]** = paste into that bot's chat.
 2. Install Kiro Crew (desktop app, or `kirocrew setup` for the CLI wheel). Then `kirocrew doctor` must be all green.
 3. `gh auth status` shows you logged in (the Undertaker needs it).
 4. In the LAZARUS repo: `pnpm install && pnpm test` (expect 129 passing).
-5. Decision for the Undertaker's ending, because lodash.set has no repo of its own (it is generated from the lodash monorepo):
-   - **Recommended:** create a **new public repo** `Muhammad-Tayyab-Bhutto/lodash.set` holding the patched package (private: true in package.json, README says "unofficial patched copy", MIT license and original authors kept).
-   - Alternative: fork `lodash/lodash` and push a branch there. Not recommended: the fix does not belong in the monorepo.
-   Tell me if you want the alternative; the runbook assumes the recommended one.
+5. Decided ending (lodash.set has no repo of its own, it is generated from the lodash monorepo): the Undertaker creates a **new public repo `Muhammad-Tayyab-Bhutto/lodash.set-lazarus`** with the patched package. It keeps the original MIT license and authors, keeps `"private": true` in package.json, and its README starts with the notice **"Unofficial patched copy produced by LAZARUS, not affiliated with lodash."** No PR is opened anywhere.
 
 ## Phase 1. Shell environment [you]
 
@@ -108,7 +105,7 @@ and log the séance with --via crew.
 
 ### 4.3 Surgeon [bot: lazarus-surgeon]
 ```
-Operate on $LAZARUS_ROOT/.lazarus/work/lodash.set/revived only. Follow the Medium's tasks.md in .kiro/specs/lodash.set/. Write the prototype-pollution fix yourself, in index.js: any path segment equal to __proto__, constructor or prototype must stop the walk (intermediate objects before it are still created, nothing is assigned at or after it, the object is returned). Everything else must behave exactly like the original. Also: add test/pollution.test.js using node:test (blocked paths in dotted, bracket and array form; normal paths still work), add .github/workflows/ci.yml (Node 20, 22, 24; runs `node --test`), set package.json "private": true, version "4.3.2-lazarus.1", a "test" script `node --test`, and put a README note: "Unofficial patched copy of lodash.set 4.3.2 (CVE-2020-8203). Patch by LAZARUS, not an upstream release. MIT, original authors credited." Keep LICENSE and author fields. Commit on the existing branch with git -C. Do not push. Log each step with --via crew, and run set-version 4.3.2-lazarus.1.
+Operate on $LAZARUS_ROOT/.lazarus/work/lodash.set/revived only. Follow the Medium's tasks.md in .kiro/specs/lodash.set/. Write the prototype-pollution fix yourself, in index.js: any path segment equal to __proto__, constructor or prototype must stop the walk (intermediate objects before it are still created, nothing is assigned at or after it, the object is returned). Everything else must behave exactly like the original. Also: add test/pollution.test.js using node:test (blocked paths in dotted, bracket and array form; normal paths still work), add .github/workflows/ci.yml (Node 20, 22, 24; runs `node --test`), keep package.json "private": true (add it if missing), set version "4.3.2-lazarus.1" and a "test" script `node --test`. The FIRST line of README.md must be exactly: "> **Unofficial patched copy produced by LAZARUS, not affiliated with lodash.**" followed by a short paragraph: patched lodash.set 4.3.2 (CVE-2020-8203), patch written by LAZARUS and not an upstream release, MIT license and original authors credited. Keep LICENSE and the author/contributors fields unchanged. Commit on the existing branch with git -C. Do not push. Log each step with --via crew, and run set-version 4.3.2-lazarus.1.
 ```
 [you] Review the diff yourself: `git -C "$LAZARUS_ROOT/.lazarus/work/lodash.set/revived" show --stat HEAD` and `git -C ... diff HEAD~1 -- index.js` (expect a few added lines in `baseSet`).
 
@@ -139,15 +136,15 @@ pnpm lazarus approve --run "$RUN" --by Muhammad-Tayyab-Bhutto --confirm lodash.s
 
 ### 4.7 Undertaker [bot: lazarus-undertaker]
 ```
-The run log <RUN> has a human approval. Create the new public repo Muhammad-Tayyab-Bhutto/lodash.set from $LAZARUS_ROOT/.lazarus/work/lodash.set/revived (gh repo create ... --public --source <that dir> --push), then run
-"$LAZARUS_ROOT/scripts/lz.sh" ci --run <RUN> --repo Muhammad-Tayyab-Bhutto/lodash.set --branch lazarus/lodash.set-resurrection
+The run log <RUN> has a human approval. Create the new public repo Muhammad-Tayyab-Bhutto/lodash.set-lazarus from $LAZARUS_ROOT/.lazarus/work/lodash.set/revived (gh repo create ... --public --source <that dir> --push), then run
+"$LAZARUS_ROOT/scripts/lz.sh" ci --run <RUN> --repo Muhammad-Tayyab-Bhutto/lodash.set-lazarus --branch lazarus/lodash.set-resurrection
 and report the real CI result. Do not open any PR. Do not publish anything.
 ```
 [you] Each `gh` card: read it, approve. CI takes a few minutes. If it is red, the certificate is not updated; send the failure to the Surgeon.
 
 ### 4.8 Final certificate [you]
 ```bash
-pnpm lazarus link --run "$RUN" --fork https://github.com/Muhammad-Tayyab-Bhutto/lodash.set
+pnpm lazarus link --run "$RUN" --fork https://github.com/Muhammad-Tayyab-Bhutto/lodash.set-lazarus
 pnpm lazarus certify --run "$RUN" --input "runs/lodash.set/$ID/certify-input.json"   # now includes real CI + repo link
 pnpm fixtures && git add -A runs apps/web/fixtures && git commit -m "lodash.set resurrection run, via crew"
 ```

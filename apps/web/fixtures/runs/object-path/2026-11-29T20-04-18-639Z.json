@@ -15,7 +15,7 @@
       "artifacts": [
         {
           "kind": "report",
-          "path": "/home/muhammadtayyabbhutto/Documents/lazarus/runs/object-path/2026-11-29T20-04-18-639Z.json"
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z.json"
         }
       ]
     },
@@ -99,7 +99,7 @@
       "artifacts": [
         {
           "kind": "test",
-          "path": "/home/muhammadtayyabbhutto/Documents/lazarus/runs/object-path/2026-11-29T20-04-18-639Z.json"
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z.json"
         }
       ]
     },
@@ -113,7 +113,7 @@
       "artifacts": [
         {
           "kind": "report",
-          "path": "/home/muhammadtayyabbhutto/Documents/lazarus/runs/object-path/2026-11-29T20-04-18-639Z.certificate.json"
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z.certificate.json"
         }
       ]
     },

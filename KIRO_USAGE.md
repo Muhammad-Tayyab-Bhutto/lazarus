@@ -33,5 +33,36 @@ Running log of how each Kiro feature was used, why, and how it differed from vib
 - Exorcist harness for object-path (`packages/core/targets/object-path.config.ts`): 19 targets (9 functions x default and inherited mode, plus the bound proxy), structure-aware generators. The first version of the generators let 2 of 7 injected bugs survive (`empty` string reset and `coalesce` null handling) because random paths almost never landed on a non-empty string or a `null`. Fixing the generators to derive paths from the generated object raised the mutation score to 7/7 (`targets/object-path.mutants.ts`). The Exorcist's own quality is therefore measured, not assumed.
 - Honest limitation: `kiro-cli` is not installed on this machine (only the Kiro IDE), so the Medium and Surgeon steps of the object-path run were executed in the Kiro IDE chat session following the custom agents' prompts and permission scopes. Run events carry `via: "ide-chat"` to say so. Running the same crew headlessly (`kiro-cli --agent <name>`) is a user-side step.
 - Certificate (Task 15, partial): `buildCertificate` is pure and throws unless the verdict is `equivalent` with zero undeclared divergences (property-tested against every verdict/undeclared combination). `pnpm lazarus certify` writes `runs/<pkg>/<id>.certificate.json`; the page `/cert/<pkg>/<id>` shows the three counts, before/after, toolchain audit, and a static "npm publish: available after maintainer/owner approval" line. The Approve dialog requires typing the package name and the hosted `/api/approve` is demo-only (no side effects).
-- Rehearsal found a real flaw in the divergence contract (before any lodash.set run): `classify` treated "original == revived" as equivalent even for in-class inputs, so an unpatched or half-patched build, which equals the original exactly, would have been certified. Fixed so the contract's expected outcome is required for every in-class input (revived must match it and leave all prototypes clean). Property tests now include "vulnerable exactly like the original is undeclared"; mutating `classify` three ways is caught each time. Rehearsal results on a throwaway copy of lodash.set: full fix = 101 declared / 0 undeclared; untouched = 101 undeclared; fix that blocks only `__proto__` = 70 undeclared; fix that throws on `__proto__` = 39 undeclared.
+- See the highlighted story below for the contract-checker flaw found in rehearsal.
 - Certificate integrity for contracts: a contract run cannot be certified unless (a) at least one attack was blocked, (b) the certificate carries a "patch is ours, not an upstream release" statement citing the same advisory id.
+
+---
+
+## ⭐ Story: the checker that would have certified a vulnerable build
+
+**Feature:** property-based testing (fast-check) and spec-driven design, used on LAZARUS's own proof machinery.
+
+### What we built
+LAZARUS lets a security fix change behavior on attack inputs and nowhere else (the *divergence contract*, R11). A pure function, `classify`, labels every generated input `equivalent`, `declared` (the fix changed it, as promised) or `undeclared`. The Exorcist only issues a certificate when `undeclared` is zero.
+
+### What went wrong
+The first `classify` said: *"if the original's outcome equals the revived outcome, the input is equivalent."* That sounds obviously right for a differential tester. It is wrong for a security fix: **an unpatched build equals the original exactly.** Run against an untouched copy of `lodash.set` (CVE-2020-8203, prototype pollution), the Exorcist reported `equivalent` with 0 divergences. A half-fix that only blocked `__proto__` (but not `constructor.prototype`) was also certified. The certificate would have been green on a build that still pollutes `Object.prototype`.
+
+### What caught it, and what did not
+- **Not caught:** the 26 tests I had written for `classify`, including property tests. They passed, because I wrote the property from the same wrong assumption ("equal outcomes are never divergences"). A unit test or a property test only checks the spec the author has in their head, and the spec in my head had a hole.
+- **Caught:** the *rehearsal*, before the real lodash.set run. I ran the full differential pipeline (generated attack paths in dotted, bracket, quoted and array form, real sandboxed child processes, prototype-pollution snapshots) against throwaway copies of lodash.set: a correct fix, an untouched copy, and a `__proto__`-only fix. **Both wrong builds came back `equivalent`.** (An over-blocking variant was added afterwards, once the rule was fixed.) Property-based generation is what made the failure unmissable: hundreds of generated attack inputs per run, all polluting `Object.prototype` on both sides, all labelled equivalent. No hand-written example would have included the constructor path or the "both sides vulnerable" case.
+- **Why unit tests would not have found it:** every hand-picked example I would have written (a path with `__proto__`, one benign path) behaves correctly under the buggy rule when the original pollutes and the revived does not. The flaw only appears when the revived build is wrong *in the same way as the original*, a case nobody writes by hand because it feels like "no change, so no problem".
+
+### The fix
+The contract's expected outcome is now required for **every** in-class input (R11.3 said so all along; the code did not): the revived side must match the expected behavior and leave `Object.prototype`, `Array.prototype`, `Function.prototype` and the `Object`/`Array`/`Function` constructors clean. Equality with the original no longer matters inside the class.
+
+### Proof it stays fixed
+- The property "a revived build that is vulnerable exactly like the original is `undeclared`, never `equivalent`" is now in `contract.test.ts`, plus properties for missing expected outcome, still-polluting revived, and partial fixes.
+- Mutation check of the checker itself: three deliberate bugs injected into `classify` (ignore pollution, skip the expected check on equality, treat a missing expected as out-of-class). The first version of the test suite let one survive; strengthening one property killed it.
+- Integration tests with fixture packages (`vulnerable-set`, `partial-fix-set`, `overblocking-set`, `fixed-set`) assert the verdicts end to end: untouched = diverged, partial fix = diverged, over-blocking = diverged, full fix = equivalent with declared divergences and 0 undeclared.
+- Rehearsal numbers on a throwaway lodash.set copy (600 inputs per run): full fix 101 declared / 0 undeclared; untouched 101 undeclared; `__proto__`-only fix 70 undeclared; throw-on-`__proto__` fix 39 undeclared.
+
+### Takeaway versus vibe coding
+Vibe-coded, this would have shipped as a green badge. The spec (R11.3) described the right behavior; the code drifted from it; only an adversarial end-to-end rehearsal, powered by generated inputs, exposed the gap. The same loop (write the spec, write generators that attack it, run deliberately wrong implementations through the pipeline) is now how every target is validated before the real run.
+
+---

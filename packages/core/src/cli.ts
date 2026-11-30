@@ -9,7 +9,7 @@
 //   lazarus ci --run PATH --repo OWNER/NAME --branch B   (after approval: enable Actions on the fork, wait for CI, record the result)
 //   lazarus collect-specs --run PATH --from DIR   (copies the Medium's .kiro/specs/<pkg> into runs/<pkg>/<id>/specs and logs them)
 //   lazarus approve --run PATH --by NAME --confirm PKG     (human only; agents must not call this)
-import { dirname, resolve as resolvePath } from 'node:path';
+import { dirname, relative, resolve as resolvePath } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -32,6 +32,9 @@ function repoRoot(from: string): string {
   if (process.env.LAZARUS_ROOT) return resolvePath(process.env.LAZARUS_ROOT);
   for (let d = from; ; d = dirname(d)) { if (existsSync(resolvePath(d, 'pnpm-workspace.yaml')) || dirname(d) === d) return d; }
 }
+
+// Run logs are committed and published: store repo-relative paths, never absolute ones that contain a username.
+const rel = (p: string) => relative(repoRoot(BASE), p) || p;
 
 const [cmd, ...rest] = process.argv.slice(2);
 const { values, positionals } = parseArgs({
@@ -56,7 +59,7 @@ async function main() {
       const path = values.run ? resolve(values.run) : runLogPath(root, report.pkg, id);
       const v = report.latestVersion.ok ? report.latestVersion.value : '0.0.0';
       await createRunLog(path, { id, pkg: report.pkg, originalVersion: v, revivedVersion: v, autopsy: report });
-      await appendEvent(path, { bot: 'coroner', action: 'autopsy', status: 'ok', via: viaOf(), summary: `Vitals ${report.vitals.score}/100, cause of death: ${report.causeOfDeath}`, artifacts: [{ kind: 'report', path }] });
+      await appendEvent(path, { bot: 'coroner', action: 'autopsy', status: 'ok', via: viaOf(), summary: `Vitals ${report.vitals.score}/100, cause of death: ${report.causeOfDeath}`, artifacts: [{ kind: 'report', path: rel(path) }] });
       out({ runPath: path, pkg: report.pkg, score: report.vitals.score, cause: report.causeOfDeath, evidence: report.evidence });
       break;
     }
@@ -82,7 +85,7 @@ async function main() {
       await setExorcism(runPath, result);
       const c = result.counts;
       await appendEvent(runPath, { bot: 'exorcist', action: 'exorcise', status: result.verdict === 'equivalent' ? 'ok' : 'failed', via: viaOf(),
-        summary: `${result.verdict}: ${result.totalRuns} inputs, ${c.equivalentInputs} equivalent, ${c.declaredDivergences} declared, ${c.undeclaredDivergences} undeclared`, artifacts: [{ kind: 'test', path: runPath }] });
+        summary: `${result.verdict}: ${result.totalRuns} inputs, ${c.equivalentInputs} equivalent, ${c.declaredDivergences} declared, ${c.undeclaredDivergences} undeclared`, artifacts: [{ kind: 'test', path: rel(runPath) }] });
       out({ verdict: result.verdict, totalRuns: result.totalRuns, counts: c, functions: result.functions.map((f) => ({ name: f.name, status: f.status, numRuns: f.numRuns, skipReason: f.skipReason })) });
       if (result.verdict !== 'equivalent') process.exitCode = 3;
       break;
@@ -110,7 +113,7 @@ async function main() {
       const cert = buildCertificate(log, { ...input, afterVitals, now });
       const outPath = runPath.replace(/\.json$/, '.certificate.json');
       await writeFile(outPath, JSON.stringify(cert, null, 2) + '\n');
-      await appendEvent(runPath, { bot: 'exorcist', action: 'certificate', status: 'ok', via: 'tool', summary: `Certificate issued: ${cert.equivalence.equivalentInputs} equivalent, ${cert.equivalence.declaredDivergences} declared, ${cert.equivalence.undeclaredDivergences} undeclared`, artifacts: [{ kind: 'report', path: outPath }] });
+      await appendEvent(runPath, { bot: 'exorcist', action: 'certificate', status: 'ok', via: 'tool', summary: `Certificate issued: ${cert.equivalence.equivalentInputs} equivalent, ${cert.equivalence.declaredDivergences} declared, ${cert.equivalence.undeclaredDivergences} undeclared`, artifacts: [{ kind: 'report', path: rel(outPath) }] });
       out_(cert);
       break;
     }
@@ -155,7 +158,7 @@ async function main() {
       const files = (await readdir(from)).filter((f) => f.endsWith('.md'));
       if (files.length === 0) throw new LazarusError('NOT_FOUND', `No .md specs in ${from}`);
       for (const f of files) await copyFile(resolvePath(from, f), resolvePath(dest, f));
-      await appendEvent(runPath, { bot: 'medium', action: 'collect-specs', status: 'ok', via: viaOf(), summary: `Collected ${files.length} spec files for ${log.pkg}`, artifacts: files.map((f) => ({ kind: 'spec' as const, path: resolvePath(dest, f) })) });
+      await appendEvent(runPath, { bot: 'medium', action: 'collect-specs', status: 'ok', via: viaOf(), summary: `Collected ${files.length} spec files for ${log.pkg}`, artifacts: files.map((f) => ({ kind: 'spec' as const, path: rel(resolvePath(dest, f)) })) });
       out({ dest, files });
       break;
     }
