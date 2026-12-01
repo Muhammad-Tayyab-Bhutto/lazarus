@@ -2,13 +2,24 @@
   "afterVersion": "0.12.0",
   "afterCves": [],
   "depsUpdated": [],
-  "build": { "before": "unknown", "after": "passing" },
+  "build": {
+    "before": "unknown",
+    "after": "passing"
+  },
   "toolchain": {
-    "auditBefore": { "total": 32, "critical": 6, "high": 16 },
-    "auditAfter": { "total": 0, "critical": 0, "high": 0 },
+    "auditBefore": {
+      "total": 32,
+      "critical": 6,
+      "high": 16
+    },
+    "auditAfter": {
+      "total": 0,
+      "critical": 0,
+      "high": 0
+    },
     "notes": [
       "Before: Travis CI config (service shut down), mocha 9 / nyc / coveralls toolchain with 32 npm audit advisories",
-      "After: GitHub Actions on Node 20, 22, 24 (workflow added; first remote run happens when the PR is opened)",
+      "After: GitHub Actions on the fork ran the workflow on the exact pushed commit: Node 20, 22 and 24 all green",
       "All 90 upstream tests pass unchanged against the built output; types verified under nodenext and node10 resolution",
       "Exorcist mutation check: 7 of 7 injected bugs were caught by the harness"
     ]

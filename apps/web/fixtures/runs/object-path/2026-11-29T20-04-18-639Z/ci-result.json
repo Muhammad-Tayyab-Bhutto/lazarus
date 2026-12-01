@@ -1,0 +1,20 @@
+{
+  "provider": "github-actions",
+  "conclusion": "success",
+  "url": "https://github.com/Muhammad-Tayyab-Bhutto/object-path/actions/runs/46655562465",
+  "sha": "d9acdb00e737b4689be0c0253e0a616a4d332b40",
+  "jobs": [
+    {
+      "name": "test (20)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (22)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (24)",
+      "conclusion": "success"
+    }
+  ]
+}

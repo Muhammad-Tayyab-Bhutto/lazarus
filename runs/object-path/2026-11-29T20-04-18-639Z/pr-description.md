@@ -18,6 +18,7 @@ Behavior. No new runtime dependencies. No new public functions. The license is u
 - **All 90 existing upstream tests pass, unchanged.**
 - **`npm audit`: 32 advisories (6 critical) in the dev-dependency tree before, 0 after.** (`object-path` itself had no open advisory.)
 - To check that the harness can actually fail, I injected 7 deliberate bugs into a copy of the build; it caught all 7.
+- CI on my fork is green on Node 20, 22 and 24 for exactly this commit: https://github.com/Muhammad-Tayyab-Bhutto/object-path/actions/runs/46655562465
 - Types were checked under `nodenext` and `node10` module resolution.
 
 The full certificate (counts, seed, before/after) is here: https://lazarus-iota.vercel.app/cert/object-path/2026-11-29T20-04-18-639Z

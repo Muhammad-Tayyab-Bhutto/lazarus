@@ -124,6 +124,120 @@
       "status": "awaiting-approval",
       "summary": "Certificate issued. Waiting for a human: pnpm lazarus approve --run runs/object-path/2026-11-29T20-04-18-639Z.json --by <name> --confirm object-path. Nothing has been forked, pushed or published.",
       "via": "tool"
+    },
+    {
+      "ts": "2026-12-01T13:21:58.247Z",
+      "bot": "undertaker",
+      "action": "fork",
+      "status": "ok",
+      "summary": "Forked mariocasciaro/object-path (not archived) to Muhammad-Tayyab-Bhutto/object-path after human approval",
+      "via": "ide-chat",
+      "artifacts": [
+        {
+          "kind": "pr",
+          "url": "https://github.com/Muhammad-Tayyab-Bhutto/object-path"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-01T13:22:02.432Z",
+      "bot": "undertaker",
+      "action": "push",
+      "status": "ok",
+      "summary": "Pushed lazarus/object-path-resurrection (commit d9acdb0) to the fork; nothing merged, nothing published",
+      "via": "ide-chat"
+    },
+    {
+      "ts": "2026-12-01T13:23:01.680Z",
+      "bot": "undertaker",
+      "action": "ci",
+      "status": "started",
+      "summary": "Enabling GitHub Actions on Muhammad-Tayyab-Bhutto/object-path and waiting for CI on d9acdb0",
+      "via": "tool"
+    },
+    {
+      "ts": "2026-12-01T13:23:13.162Z",
+      "bot": "undertaker",
+      "action": "ci",
+      "status": "ok",
+      "summary": "GitHub Actions on the fork: success (test (20): success, test (22): success, test (24): success)",
+      "via": "tool",
+      "artifacts": [
+        {
+          "kind": "test",
+          "url": "https://github.com/Muhammad-Tayyab-Bhutto/object-path/actions/runs/46655562465"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-01T13:24:21.134Z",
+      "bot": "undertaker",
+      "action": "link",
+      "status": "ok",
+      "summary": "Recorded fork",
+      "via": "tool",
+      "artifacts": [
+        {
+          "kind": "pr",
+          "url": "https://github.com/Muhammad-Tayyab-Bhutto/object-path"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-01T13:24:25.819Z",
+      "bot": "exorcist",
+      "action": "certificate",
+      "status": "ok",
+      "summary": "Certificate issued: 95000 equivalent, 0 declared, 0 undeclared",
+      "via": "tool",
+      "artifacts": [
+        {
+          "kind": "report",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z.certificate.json"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-01T13:28:16.455Z",
+      "bot": "undertaker",
+      "action": "link",
+      "status": "ok",
+      "summary": "Recorded draft PR",
+      "via": "tool",
+      "artifacts": [
+        {
+          "kind": "pr",
+          "url": "https://github.com/mariocasciaro/object-path/pull/126"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-01T13:28:21.187Z",
+      "bot": "undertaker",
+      "action": "draft-pr",
+      "status": "ok",
+      "summary": "Opened DRAFT pull request upstream. Not merged, nothing published; npm publish stays with the maintainer.",
+      "via": "ide-chat",
+      "artifacts": [
+        {
+          "kind": "pr",
+          "url": "https://github.com/mariocasciaro/object-path/pull/126"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-01T13:28:25.614Z",
+      "bot": "exorcist",
+      "action": "certificate",
+      "status": "ok",
+      "summary": "Certificate issued: 95000 equivalent, 0 declared, 0 undeclared",
+      "via": "tool",
+      "artifacts": [
+        {
+          "kind": "report",
+          "path": "runs/object-path/2026-11-29T20-04-18-639Z.certificate.json"
+        }
+      ]
     }
   ],
   "autopsy": {
@@ -350,5 +464,10 @@
         "numRuns": 5000
       }
     ]
+  },
+  "approval": {
+    "by": "Muhammad-Tayyab-Bhutto",
+    "at": "2026-12-01T13:10:14.684Z",
+    "confirmedPkg": "object-path"
   }
 }
