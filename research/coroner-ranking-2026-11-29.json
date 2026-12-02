@@ -1,0 +1,1719 @@
+{
+ "stageA": [
+  {
+   "name": "lodash.set",
+   "version": "4.3.2",
+   "lastPublish": "2016-08-13T17:44:16.595Z",
+   "weekly": 1956262,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "lodash.merge",
+   "version": "4.6.2",
+   "lastPublish": "2019-07-10T00:19:41.667Z",
+   "weekly": 140852213,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "lodash.template",
+   "version": "4.18.1",
+   "lastPublish": "2026-04-01T21:06:59.127Z",
+   "weekly": 4116732,
+   "deprecated": true,
+   "deps": 2,
+   "drop": "published 2026-04-01 (<3y)"
+  },
+  {
+   "name": "lodash.defaultsdeep",
+   "version": "4.6.1",
+   "lastPublish": "2019-07-10T00:20:41.139Z",
+   "weekly": 1487057,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "lodash.pick",
+   "version": "4.4.0",
+   "lastPublish": "2016-08-13T17:43:20.352Z",
+   "weekly": 2176122,
+   "deprecated": true,
+   "deps": 0
+  },
+  {
+   "name": "lodash.omit",
+   "version": "4.18.0",
+   "lastPublish": "2026-03-31T18:22:11.831Z",
+   "weekly": 4459131,
+   "deprecated": false,
+   "deps": 0,
+   "drop": "published 2026-03-31 (<3y)"
+  },
+  {
+   "name": "lodash.get",
+   "version": "4.4.2",
+   "lastPublish": "2016-08-13T17:39:26.852Z",
+   "weekly": 20169496,
+   "deprecated": true,
+   "deps": 0
+  },
+  {
+   "name": "lodash.clonedeep",
+   "version": "4.5.0",
+   "lastPublish": "2016-08-13T17:37:19.945Z",
+   "weekly": 38603040,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "lodash.isequal",
+   "version": "4.5.0",
+   "lastPublish": "2017-01-10T05:30:04.223Z",
+   "weekly": 47782414,
+   "deprecated": true,
+   "deps": 0
+  },
+  {
+   "name": "lodash.uniq",
+   "version": "4.5.0",
+   "lastPublish": "2016-08-13T17:46:41.962Z",
+   "weekly": 49974937,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "lodash.flatten",
+   "version": "4.4.0",
+   "lastPublish": "2016-08-13T17:38:44.610Z",
+   "weekly": 34358639,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "lodash.camelcase",
+   "version": "4.3.0",
+   "lastPublish": "2016-08-13T17:37:03.141Z",
+   "weekly": 81466191,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "lodash.kebabcase",
+   "version": "4.1.1",
+   "lastPublish": "2016-08-13T17:41:29.425Z",
+   "weekly": 9812442,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "lodash.mergewith",
+   "version": "4.6.2",
+   "lastPublish": "2019-07-10T00:20:07.639Z",
+   "weekly": 14641371,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "lodash.zipobjectdeep",
+   "version": "4.18.0",
+   "lastPublish": "2026-03-31T18:22:56.540Z",
+   "weekly": 326,
+   "deprecated": false,
+   "deps": 0,
+   "drop": "published 2026-03-31 (<3y)"
+  },
+  {
+   "name": "escape-html",
+   "version": "1.0.3",
+   "lastPublish": "2015-09-01T04:47:22.713Z",
+   "weekly": 178098424,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "utils-merge",
+   "version": "1.0.1",
+   "lastPublish": "2017-09-20T00:18:39.692Z",
+   "weekly": 87790398,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "array-flatten",
+   "version": "3.0.0",
+   "lastPublish": "2019-11-21T05:14:39.925Z",
+   "weekly": 71192103,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "node-uuid",
+   "version": "1.4.8",
+   "lastPublish": "2017-03-22T00:30:38.543Z",
+   "weekly": 959396,
+   "deprecated": true,
+   "deps": 0
+  },
+  {
+   "name": "deep-extend",
+   "version": "0.6.0",
+   "lastPublish": "2018-05-22T18:13:17.476Z",
+   "weekly": 56280019,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "merge",
+   "version": "2.1.1",
+   "lastPublish": "2021-02-22T20:22:22.934Z",
+   "weekly": 4712602,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "object-path",
+   "version": "0.11.8",
+   "lastPublish": "2021-09-16T11:00:37.576Z",
+   "weekly": 3030287,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "jsonpointer",
+   "version": "5.0.1",
+   "lastPublish": "2022-07-13T12:46:10.798Z",
+   "weekly": 29174771,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "trim",
+   "version": "1.0.1",
+   "lastPublish": "2021-04-01T20:48:35.970Z",
+   "weekly": 1894488,
+   "deprecated": true,
+   "deps": 0
+  },
+  {
+   "name": "trim-newlines",
+   "version": "5.0.0",
+   "lastPublish": "2023-03-20T17:36:52.010Z",
+   "weekly": 18503635,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "underscore.string",
+   "version": "3.3.6",
+   "lastPublish": "2022-01-23T08:59:47.193Z",
+   "weekly": 3097579,
+   "deprecated": false,
+   "deps": 2
+  },
+  {
+   "name": "querystring",
+   "version": "0.2.1",
+   "lastPublish": "2021-02-15T14:38:16.963Z",
+   "weekly": 16623463,
+   "deprecated": true,
+   "deps": 0
+  },
+  {
+   "name": "shell-quote",
+   "version": "1.12.0",
+   "lastPublish": "2026-10-02T14:58:24.476Z",
+   "weekly": 92354417,
+   "deprecated": false,
+   "deps": 0,
+   "drop": "published 2026-10-02 (<3y)"
+  },
+  {
+   "name": "is-number",
+   "version": "7.0.0",
+   "lastPublish": "2018-07-04T15:08:58.238Z",
+   "weekly": 215991681,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "is-plain-object",
+   "version": "5.1.0",
+   "lastPublish": "2026-08-21T10:21:18.639Z",
+   "weekly": 92782669,
+   "deprecated": false,
+   "deps": 0,
+   "drop": "published 2026-08-21 (<3y)"
+  },
+  {
+   "name": "kind-of",
+   "version": "6.0.3",
+   "lastPublish": "2020-01-16T16:59:19.808Z",
+   "weekly": 130328836,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "mixin-deep",
+   "version": "2.0.1",
+   "lastPublish": "2019-06-19T17:47:14.541Z",
+   "weekly": 10522283,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "set-value",
+   "version": "4.1.0",
+   "lastPublish": "2021-09-12T09:09:12.073Z",
+   "weekly": 17742137,
+   "deprecated": false,
+   "deps": 2
+  },
+  {
+   "name": "dot-prop",
+   "version": "10.2.0",
+   "lastPublish": "2026-07-21T12:19:37.088Z",
+   "weekly": 76578117,
+   "deprecated": false,
+   "deps": 1,
+   "drop": "published 2026-07-21 (<3y)"
+  },
+  {
+   "name": "flat",
+   "version": "6.0.1",
+   "lastPublish": "2023-09-19T14:47:19.548Z",
+   "weekly": 33711830,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "minimist",
+   "version": "1.2.8",
+   "lastPublish": "2023-02-09T20:59:49.233Z",
+   "weekly": 222893450,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "safer-buffer",
+   "version": "2.1.2",
+   "lastPublish": "2018-04-08T10:42:42.130Z",
+   "weekly": 238918085,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "bytes",
+   "version": "3.1.2",
+   "lastPublish": "2022-01-28T05:02:37.661Z",
+   "weekly": 191440297,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "ms",
+   "version": "2.1.3",
+   "lastPublish": "2020-12-08T13:54:35.223Z",
+   "weekly": 724643317,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "parse-link-header",
+   "version": "2.0.0",
+   "lastPublish": "2021-12-16T15:35:03.127Z",
+   "weekly": 3206795,
+   "deprecated": false,
+   "deps": 1
+  },
+  {
+   "name": "cookie-signature",
+   "version": "1.2.2",
+   "lastPublish": "2024-10-29T19:39:47.642Z",
+   "weekly": 199790047,
+   "deprecated": false,
+   "deps": 0,
+   "drop": "published 2024-10-29 (<3y)"
+  },
+  {
+   "name": "etag",
+   "version": "2.0.0",
+   "lastPublish": "2026-11-21T00:10:56.364Z",
+   "weekly": 168179194,
+   "deprecated": false,
+   "deps": 0,
+   "drop": "published 2026-11-21 (<3y)"
+  },
+  {
+   "name": "fresh",
+   "version": "0.5.2",
+   "lastPublish": "2017-09-14T05:03:12.205Z",
+   "weekly": 205485713,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "range-parser",
+   "version": "2.0.0",
+   "lastPublish": "2026-11-18T19:50:31.230Z",
+   "weekly": 190873182,
+   "deprecated": false,
+   "deps": 0,
+   "drop": "published 2026-11-18 (<3y)"
+  },
+  {
+   "name": "humanize-ms",
+   "version": "2.0.0",
+   "lastPublish": "2024-12-12T09:34:43.775Z",
+   "weekly": 38684729,
+   "deprecated": false,
+   "deps": 1,
+   "drop": "published 2024-12-12 (<3y)"
+  },
+  {
+   "name": "arr-flatten",
+   "version": "1.1.0",
+   "lastPublish": "2017-07-05T18:50:31.592Z",
+   "weekly": 9622247,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "array-unique",
+   "version": "0.3.2",
+   "lastPublish": "2016-08-01T00:54:49.804Z",
+   "weekly": 13165567,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "repeat-string",
+   "version": "1.6.1",
+   "lastPublish": "2016-10-23T16:54:00.613Z",
+   "weekly": 22737886,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "wordwrap",
+   "version": "1.0.0",
+   "lastPublish": "2015-05-07T17:07:25.416Z",
+   "weekly": 63908574,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "xmldom",
+   "version": "0.6.0",
+   "lastPublish": "2021-04-17T16:41:51.033Z",
+   "weekly": 1529098,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "getobject",
+   "version": "1.1.1",
+   "lastPublish": "2022-05-06T00:59:05.785Z",
+   "weekly": 1098158,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "nested-property",
+   "version": "4.0.0",
+   "lastPublish": "2020-09-30T20:06:09.422Z",
+   "weekly": 335789,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "deep-equal",
+   "version": "2.2.3",
+   "lastPublish": "2023-11-09T00:26:45.738Z",
+   "weekly": 34532902,
+   "deprecated": false,
+   "deps": 18
+  },
+  {
+   "name": "traverse",
+   "version": "0.6.14",
+   "lastPublish": "2026-10-05T22:24:49.344Z",
+   "weekly": 37677789,
+   "deprecated": false,
+   "deps": 5,
+   "drop": "published 2026-10-05 (<3y)"
+  },
+  {
+   "name": "jsonpath",
+   "version": "1.3.0",
+   "lastPublish": "2026-03-05T14:11:58.850Z",
+   "weekly": 3511190,
+   "deprecated": false,
+   "deps": 3,
+   "drop": "published 2026-03-05 (<3y)"
+  },
+  {
+   "name": "mout",
+   "version": "1.2.4",
+   "lastPublish": "2022-09-19T17:50:39.760Z",
+   "weekly": 813942,
+   "deprecated": false,
+   "deps": 0
+  },
+  {
+   "name": "inflection",
+   "version": "3.0.2",
+   "lastPublish": "2025-01-07T20:04:22.353Z",
+   "weekly": 6754656,
+   "deprecated": false,
+   "deps": 0,
+   "drop": "published 2025-01-07 (<3y)"
+  },
+  {
+   "name": "pad-left",
+   "version": "2.1.0",
+   "lastPublish": "2016-05-07T10:18:51.750Z",
+   "weekly": 813605,
+   "deprecated": false,
+   "deps": 1
+  },
+  {
+   "name": "url-join",
+   "version": "6.0.0",
+   "lastPublish": "2026-10-24T15:16:00.191Z",
+   "weekly": 26878618,
+   "deprecated": false,
+   "deps": 0,
+   "drop": "published 2026-10-24 (<3y)"
+  },
+  {
+   "name": "query-string",
+   "version": "10.0.0",
+   "lastPublish": "2026-10-21T12:25:29.106Z",
+   "weekly": 26232332,
+   "deprecated": false,
+   "deps": 2,
+   "drop": "published 2026-10-21 (<3y)"
+  }
+ ],
+ "final": [
+  {
+   "name": "lodash.set",
+   "version": "4.3.2",
+   "lastPublish": "2016-08-13T17:44:16.595Z",
+   "weekly": 1956262,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 899,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "set"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 54,
+   "cause": "abandoned",
+   "cves": [
+    "CVE-2020-8203(HIGH)"
+   ],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "lodash.merge",
+   "version": "4.6.2",
+   "lastPublish": "2019-07-10T00:19:41.667Z",
+   "weekly": 140852213,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 1806,
+   "files": 1,
+   "impure": [
+    "Date.now"
+   ],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 64,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "lodash.defaultsdeep",
+   "version": "4.6.1",
+   "lastPublish": "2019-07-10T00:20:41.139Z",
+   "weekly": 1487057,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 1851,
+   "files": 1,
+   "impure": [
+    "Date.now"
+   ],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 64,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "lodash.pick",
+   "version": "4.4.0",
+   "lastPublish": "2016-08-13T17:43:20.352Z",
+   "weekly": 2176122,
+   "deprecated": true,
+   "deps": 0,
+   "loc": 462,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 34,
+   "cause": "abandoned",
+   "cves": [
+    "CVE-2020-8203(HIGH)"
+   ],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "lodash.get",
+   "version": "4.4.2",
+   "lastPublish": "2016-08-13T17:39:26.852Z",
+   "weekly": 20169496,
+   "deprecated": true,
+   "deps": 0,
+   "loc": 844,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "get"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 44,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "lodash.clonedeep",
+   "version": "4.5.0",
+   "lastPublish": "2016-08-13T17:37:19.945Z",
+   "weekly": 38603040,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 1581,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "cloneDeep"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 64,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "lodash.isequal",
+   "version": "4.5.0",
+   "lastPublish": "2017-01-10T05:30:04.223Z",
+   "weekly": 47782414,
+   "deprecated": true,
+   "deps": 0,
+   "loc": 1667,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "isEqual"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 44,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "lodash.uniq",
+   "version": "4.5.0",
+   "lastPublish": "2016-08-13T17:46:41.962Z",
+   "weekly": 49974937,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 807,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "uniq"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 64,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "lodash.flatten",
+   "version": "4.4.0",
+   "lastPublish": "2016-08-13T17:38:44.610Z",
+   "weekly": 34358639,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 320,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "flatten"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 64,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "lodash.camelcase",
+   "version": "4.3.0",
+   "lastPublish": "2016-08-13T17:37:03.141Z",
+   "weekly": 81466191,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 543,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 64,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "lodash.kebabcase",
+   "version": "4.1.1",
+   "lastPublish": "2016-08-13T17:41:29.425Z",
+   "weekly": 9812442,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 396,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 64,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "lodash.mergewith",
+   "version": "4.6.2",
+   "lastPublish": "2019-07-10T00:20:07.639Z",
+   "weekly": 14641371,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 1806,
+   "files": 1,
+   "impure": [
+    "Date.now"
+   ],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 64,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "lodash/lodash",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "escape-html",
+   "version": "1.0.3",
+   "lastPublish": "2015-09-01T04:47:22.713Z",
+   "weekly": 178098424,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 65,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "escapeHtml"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "component/escape-html",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "utils-merge",
+   "version": "1.0.1",
+   "lastPublish": "2017-09-20T00:18:39.692Z",
+   "weekly": 87790398,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 22,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "jaredhanson/utils-merge",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "array-flatten",
+   "version": "3.0.0",
+   "lastPublish": "2019-11-21T05:14:39.925Z",
+   "weekly": 71192103,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 63,
+   "files": 2,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "flatten"
+    ],
+    "moduleIsFunction": false
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "blakeembrey/array-flatten",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "node-uuid",
+   "version": "1.4.8",
+   "lastPublish": "2017-03-22T00:30:38.543Z",
+   "weekly": 959396,
+   "deprecated": true,
+   "deps": 0,
+   "loc": 280,
+   "files": 3,
+   "impure": [
+    "Math.random",
+    "new Date("
+   ],
+   "exports": {
+    "ok": true,
+    "fnCount": 8,
+    "names": [
+     "v4",
+     "v1",
+     "v4",
+     "parse",
+     "unparse",
+     "BufferClass",
+     "_rng",
+     "_nodeRNG"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 20,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": true,
+   "repo": "broofa/node-uuid",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "deep-extend",
+   "version": "0.6.0",
+   "lastPublish": "2018-05-22T18:13:17.476Z",
+   "weekly": 56280019,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 125,
+   "files": 2,
+   "impure": [
+    "new Date("
+   ],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "unclechu/node-deep-extend",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "merge",
+   "version": "2.1.1",
+   "lastPublish": "2021-02-22T20:22:22.934Z",
+   "weekly": 4712602,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 83,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 7,
+    "names": [
+     "main",
+     "default",
+     "main",
+     "clone",
+     "isPlainObject",
+     "recursive",
+     "merge"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "yeikos/js.merge",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "object-path",
+   "version": "0.11.8",
+   "lastPublish": "2021-09-16T11:00:37.576Z",
+   "weekly": 3030287,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 1339,
+   "files": 3,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 12,
+    "names": [
+     "objectPath",
+     "has",
+     "ensureExists",
+     "set",
+     "insert",
+     "empty",
+     "push",
+     "coalesce",
+     "get",
+     "del",
+     "create",
+     "withInheritedProps"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "mariocasciaro/object-path",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "jsonpointer",
+   "version": "5.0.1",
+   "lastPublish": "2022-07-13T12:46:10.798Z",
+   "weekly": 29174771,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 83,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 3,
+    "names": [
+     "get",
+     "set",
+     "compile"
+    ],
+    "moduleIsFunction": false
+   },
+   "score": 63,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "janl/node-jsonpointer",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "trim",
+   "version": "1.0.1",
+   "lastPublish": "2021-04-01T20:48:35.970Z",
+   "weekly": 1894488,
+   "deprecated": true,
+   "deps": 0,
+   "loc": 16,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 3,
+    "names": [
+     "trim",
+     "left",
+     "right"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 20,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": true,
+   "repo": "Trott/trim",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "trim-newlines",
+   "version": "5.0.0",
+   "lastPublish": "2023-03-20T17:36:52.010Z",
+   "weekly": 18503635,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 26,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 3,
+    "names": [
+     "trimNewlines",
+     "trimNewlinesEnd",
+     "trimNewlinesStart"
+    ],
+    "moduleIsFunction": false
+   },
+   "score": 59,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "sindresorhus/trim-newlines",
+   "depsStale": 0,
+   "ci": "failing",
+   "unknownFields": 0
+  },
+  {
+   "name": "underscore.string",
+   "version": "3.3.6",
+   "lastPublish": "2022-01-23T08:59:47.193Z",
+   "weekly": 3097579,
+   "deprecated": false,
+   "deps": 2,
+   "loc": 773,
+   "files": 73,
+   "impure": [],
+   "exports": {
+    "ok": false,
+    "error": "Access to this API has been restricted. Use --allow-fs-read to manage permissions."
+   },
+   "score": 60,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "epeli/underscore.string",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "querystring",
+   "version": "0.2.1",
+   "lastPublish": "2021-02-15T14:38:16.963Z",
+   "weekly": 16623463,
+   "deprecated": true,
+   "deps": 0,
+   "loc": 82,
+   "files": 3,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 4,
+    "names": [
+     "parse",
+     "decode",
+     "stringify",
+     "encode"
+    ],
+    "moduleIsFunction": false
+   },
+   "score": 37,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "Gozala/querystring",
+   "depsStale": 0,
+   "ci": "failing",
+   "unknownFields": 0
+  },
+  {
+   "name": "is-number",
+   "version": "7.0.0",
+   "lastPublish": "2018-07-04T15:08:58.238Z",
+   "weekly": 215991681,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 16,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "jonschlinkert/is-number",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "kind-of",
+   "version": "6.0.3",
+   "lastPublish": "2020-01-16T16:59:19.808Z",
+   "weekly": 130328836,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 101,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "kindOf"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "jonschlinkert/kind-of",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "mixin-deep",
+   "version": "2.0.1",
+   "lastPublish": "2019-06-19T17:47:14.541Z",
+   "weekly": 10522283,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 32,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "mixinDeep"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "jonschlinkert/mixin-deep",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "set-value",
+   "version": "4.1.0",
+   "lastPublish": "2021-09-12T09:09:12.073Z",
+   "weekly": 17742137,
+   "deprecated": false,
+   "deps": 2,
+   "loc": 129,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": false,
+    "error": "Access to this API has been restricted. Use --allow-fs-read to manage permissions."
+   },
+   "score": 44,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "jonschlinkert/set-value",
+   "depsStale": 1,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "flat",
+   "version": "6.0.1",
+   "lastPublish": "2023-09-19T14:47:19.548Z",
+   "weekly": 33711830,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 159,
+   "files": 2,
+   "impure": [
+    "process.argv",
+    "process.stdin",
+    "process.stdout",
+    "process.exit"
+   ],
+   "exports": {
+    "ok": true,
+    "fnCount": 2,
+    "names": [
+     "flatten",
+     "unflatten"
+    ],
+    "moduleIsFunction": false
+   },
+   "score": 56,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "hughsk/flat",
+   "depsStale": 0,
+   "ci": "failing",
+   "unknownFields": 0
+  },
+  {
+   "name": "minimist",
+   "version": "1.2.8",
+   "lastPublish": "2023-02-09T20:59:49.233Z",
+   "weekly": 222893450,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 225,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 60,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "minimistjs/minimist",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "safer-buffer",
+   "version": "2.1.2",
+   "lastPublish": "2018-04-08T10:42:42.130Z",
+   "weekly": 238918085,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 483,
+   "files": 3,
+   "impure": [
+    "Math.random"
+   ],
+   "exports": {
+    "ok": true,
+    "fnCount": 8,
+    "names": [
+     "transcode",
+     "isUtf8",
+     "isAscii",
+     "btoa",
+     "atob",
+     "Blob",
+     "resolveObjectURL",
+     "File"
+    ],
+    "moduleIsFunction": false
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "ChALkeR/safer-buffer",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "bytes",
+   "version": "3.1.2",
+   "lastPublish": "2022-01-28T05:02:37.661Z",
+   "weekly": 191440297,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 140,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 3,
+    "names": [
+     "bytes",
+     "format",
+     "parse"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "visionmedia/bytes.js",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "ms",
+   "version": "2.1.3",
+   "lastPublish": "2020-12-08T13:54:35.223Z",
+   "weekly": 724643317,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 151,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 57,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "vercel/ms",
+   "depsStale": 0,
+   "ci": "failing",
+   "unknownFields": 0
+  },
+  {
+   "name": "parse-link-header",
+   "version": "2.0.0",
+   "lastPublish": "2021-12-16T15:35:03.127Z",
+   "weekly": 3206795,
+   "deprecated": false,
+   "deps": 1,
+   "loc": 56,
+   "files": 1,
+   "impure": [
+    "process.env"
+   ],
+   "exports": {
+    "ok": false,
+    "error": "Access to this API has been restricted. Use --allow-fs-read to manage permissions."
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "thlorenz/parse-link-header",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "fresh",
+   "version": "0.5.2",
+   "lastPublish": "2017-09-14T05:03:12.205Z",
+   "weekly": 205485713,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 103,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "fresh"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 57,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "jshttp/fresh",
+   "depsStale": 0,
+   "ci": "failing",
+   "unknownFields": 0
+  },
+  {
+   "name": "arr-flatten",
+   "version": "1.1.0",
+   "lastPublish": "2017-07-05T18:50:31.592Z",
+   "weekly": 9622247,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 19,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "default"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "jonschlinkert/arr-flatten",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "array-unique",
+   "version": "0.3.2",
+   "lastPublish": "2016-08-01T00:54:49.804Z",
+   "weekly": 13165567,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 34,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 2,
+    "names": [
+     "unique",
+     "immutable"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "jonschlinkert/array-unique",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "repeat-string",
+   "version": "1.6.1",
+   "lastPublish": "2016-10-23T16:54:00.613Z",
+   "weekly": 22737886,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 57,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 1,
+    "names": [
+     "repeat"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "jonschlinkert/repeat-string",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "wordwrap",
+   "version": "1.0.0",
+   "lastPublish": "2015-05-07T17:07:25.416Z",
+   "weekly": 63908574,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 65,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 3,
+    "names": [
+     "default",
+     "soft",
+     "hard"
+    ],
+    "moduleIsFunction": true
+   },
+   "score": 65,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": null,
+   "repo": "substack/node-wordwrap",
+   "depsStale": 0,
+   "ci": null,
+   "unknownFields": 3
+  },
+  {
+   "name": "getobject",
+   "version": "1.1.1",
+   "lastPublish": "2022-05-06T00:59:05.785Z",
+   "weekly": 1098158,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 45,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 3,
+    "names": [
+     "get",
+     "set",
+     "exists"
+    ],
+    "moduleIsFunction": false
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "cowboy/node-getobject",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "nested-property",
+   "version": "4.0.0",
+   "lastPublish": "2020-09-30T20:06:09.422Z",
+   "weekly": 335789,
+   "deprecated": false,
+   "deps": 0,
+   "loc": 0,
+   "files": 0,
+   "impure": [],
+   "exports": {
+    "ok": true,
+    "fnCount": 6,
+    "names": [
+     "set",
+     "get",
+     "has",
+     "hasOwn",
+     "isIn",
+     "ObjectPrototypeMutationError"
+    ],
+    "moduleIsFunction": false
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "cosmosio/nested-property",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  },
+  {
+   "name": "deep-equal",
+   "version": "2.2.3",
+   "lastPublish": "2023-11-09T00:26:45.738Z",
+   "weekly": 34532902,
+   "deprecated": false,
+   "deps": 18,
+   "loc": 330,
+   "files": 2,
+   "impure": [],
+   "exports": {
+    "ok": false,
+    "error": "Access to this API has been restricted. Use --allow-fs-read to manage permissions."
+   },
+   "score": 65,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "inspect-js/node-deep-equal",
+   "depsStale": 0,
+   "ci": "passing",
+   "unknownFields": 0
+  },
+  {
+   "name": "pad-left",
+   "version": "2.1.0",
+   "lastPublish": "2016-05-07T10:18:51.750Z",
+   "weekly": 813605,
+   "deprecated": false,
+   "deps": 1,
+   "loc": 22,
+   "files": 1,
+   "impure": [],
+   "exports": {
+    "ok": false,
+    "error": "Access to this API has been restricted. Use --allow-fs-read to manage permissions."
+   },
+   "score": 50,
+   "cause": "abandoned",
+   "cves": [],
+   "archived": false,
+   "repo": "jonschlinkert/pad-left",
+   "depsStale": 0,
+   "ci": "none",
+   "unknownFields": 0
+  }
+ ]
+}
