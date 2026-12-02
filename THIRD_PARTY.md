@@ -10,6 +10,7 @@ All LAZARUS code in this repository was written during the Kiroween 2026 submiss
 | fast-check | MIT | Property-based testing and the Exorcist engine |
 | vitest | MIT | Test runner |
 | tsx | MIT | Runs the TypeScript CLI |
+| playwright-core | Apache-2.0 | Drives headless Chrome for the demo-video recorder (dev only) |
 | server-only | MIT | Keeps server modules out of client bundles |
 | typescript, @types/node | Apache-2.0, MIT | Type checking |
 | Playfair Display, JetBrains Mono (via next/font/google) | SIL OFL 1.1 | Fonts |
