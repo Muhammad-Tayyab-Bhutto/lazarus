@@ -9,3 +9,6 @@ node_modules
 coverage
 # NOTE: .kiro must never be ignored (hackathon requirement)
 .env*
+
+# local screen-recording output (large binaries)
+video-assets/

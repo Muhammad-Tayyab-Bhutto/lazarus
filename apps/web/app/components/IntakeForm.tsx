@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { parseInput } from '@lazarus/core/client';
+import { Heartbeat } from './Heartbeat';
 
 export function IntakeForm() {
   const router = useRouter();
@@ -33,6 +34,12 @@ export function IntakeForm() {
           {busy ? 'Opening slab…' : 'Begin autopsy'}
         </button>
       </div>
+      {busy && (
+        <div role="status" className="space-y-1 pt-2">
+          <p className="font-mono text-sm text-monitor">Autopsy in progress: querying GitHub, npm and osv.dev…</p>
+          <Heartbeat state="pulse" label="Autopsy in progress" />
+        </div>
+      )}
       {error && <p id="q-err" role="alert" className="font-mono text-sm text-blood">{error}</p>}
     </form>
   );
